@@ -1,0 +1,520 @@
+:host {
+  --mx: 0;
+  --my: 0;
+  display: block;
+}
+
+.menu {
+  position: relative;
+  min-height: 100dvh;
+  overflow: hidden;
+}
+
+/* =========================================================
+   Calendario
+   ========================================================= */
+
+.calendar {
+  position: absolute;
+  top: clamp(0.8rem, 3vh, 2rem);
+  left: clamp(0.8rem, 2.6vw, 2.4rem);
+  z-index: 5;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: end;
+  column-gap: 0.5rem;
+  padding: 0.35rem 1.1rem 0.45rem 0.8rem;
+  color: var(--white);
+  background: var(--black);
+  clip-path: polygon(0 6%, 100% 0, 96% 100%, 3% 92%);
+  transform: rotate(-7deg);
+  animation: cal-in 0.6s var(--ease-snap) 0.1s both;
+}
+
+.cal-date {
+  grid-row: span 2;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 4.2vw, 3.4rem);
+  line-height: 0.95;
+}
+
+.cal-m {
+  font-size: 0.62em;
+  vertical-align: top;
+}
+
+.cal-sep {
+  margin: 0 0.04em;
+  color: var(--red);
+}
+
+.cal-wd {
+  font-family: var(--font-heavy);
+  font-size: clamp(0.9rem, 1.4vw, 1.15rem);
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
+.cal-part {
+  padding: 0.16rem 0.45rem 0.02rem;
+  font-family: var(--font-display);
+  font-size: clamp(0.8rem, 1.1vw, 0.95rem);
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--black);
+  background: var(--white);
+  clip-path: var(--slash);
+}
+
+/* =========================================================
+   Retrato
+   ========================================================= */
+
+.portrait {
+  position: absolute;
+  left: clamp(1rem, 7vw, 7rem);
+  bottom: 0;
+  z-index: 1;
+  width: clamp(16rem, 33vw, 31rem);
+  height: 74vh;
+  transform: translate(calc(var(--mx) * -14px), calc(var(--my) * -10px));
+  transition: transform 0.4s var(--ease-out);
+  animation: portrait-in 0.9s var(--ease-out) 0.05s both;
+}
+
+.portrait-shadow,
+.portrait-edge,
+.portrait-frame {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(8% 2%, 100% 0, 92% 100%, 0 100%, 4% 46%);
+}
+
+.portrait-shadow {
+  background: var(--black);
+  transform: translate(22px, 14px) rotate(2deg);
+}
+
+.portrait-edge {
+  background: var(--white);
+  transform: scale(1.035) rotate(-1.4deg);
+}
+
+.portrait-frame {
+  overflow: hidden;
+  background: var(--white);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 30%;
+    filter: grayscale(1) contrast(1.45) brightness(1.08);
+    mix-blend-mode: multiply;
+  }
+
+  /* Trama roja que sube desde abajo */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle, var(--red) 1.6px, transparent 2.2px) 0 0 / 9px 9px,
+      linear-gradient(to top, rgba(229, 20, 27, 0.92), rgba(229, 20, 27, 0) 42%);
+    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 22%, transparent 55%);
+    mask-image: linear-gradient(to top, #000 0%, #000 22%, transparent 55%);
+    mix-blend-mode: multiply;
+  }
+}
+
+/* =========================================================
+   Nombre y rol
+   ========================================================= */
+
+.identity {
+  position: absolute;
+  top: clamp(6.5rem, 15vh, 9rem);
+  left: clamp(1rem, 3vw, 3rem);
+  z-index: 4;
+  transform: rotate(-7deg);
+  transform-origin: left top;
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.1em;
+  filter: drop-shadow(5px 6px 0 var(--black));
+}
+
+.name-first {
+  font-size: clamp(2.4rem, min(4.4vw, 7vh), 4.6rem);
+}
+
+.name-last {
+  margin-left: 0.5em;
+  font-size: clamp(3rem, min(6vw, 9.4vh), 6.4rem);
+}
+
+.role {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  margin: 0.7rem 0 0 2.2rem;
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.role-main,
+.role-sub {
+  padding: 0.18rem 1.1rem 0.14rem 0.8rem;
+  clip-path: var(--slash);
+  animation: strip-in 0.5s var(--ease-out) both;
+}
+
+.role-main {
+  font-size: clamp(1.1rem, 1.9vw, 1.6rem);
+  color: var(--black);
+  background: var(--white);
+  animation-delay: 0.75s;
+}
+
+.role-sub {
+  margin-left: 1.2rem;
+  font-size: clamp(0.85rem, 1.25vw, 1.05rem);
+  color: var(--white);
+  background: var(--black);
+  animation-delay: 0.88s;
+}
+
+/* =========================================================
+   Comandos
+   ========================================================= */
+
+.command {
+  position: absolute;
+  top: 46%;
+  right: clamp(1rem, 6vw, 7rem);
+  z-index: 3;
+  transform: translateY(-50%) rotate(-9deg);
+}
+
+.command-row {
+  margin-left: calc(var(--i) * clamp(0.9rem, 2.4vw, 2.6rem));
+  animation: row-in 0.6s var(--ease-snap) calc(0.25s + var(--i) * 70ms) both;
+}
+
+.cmd {
+  position: relative;
+  display: inline-block;
+  padding: 0.04em 0.32em 0 0.22em;
+  font-family: var(--font-display);
+  font-size: clamp(2.3rem, min(5.3vw, 8.4vh), 5.4rem);
+  line-height: 1.04;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--white);
+  text-shadow: 0.055em 0.055em 0 var(--black);
+  outline: none;
+  transform-origin: left center;
+  transition:
+    transform 0.2s var(--ease-snap),
+    color 0.1s;
+
+  /* Cursor */
+  &::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -0.95em;
+    width: 0.72em;
+    height: 0.58em;
+    background: var(--black);
+    clip-path: polygon(0 0, 100% 50%, 0 100%, 28% 50%);
+    transform: translateY(-50%) scale(0);
+    transition: transform 0.2s var(--ease-snap);
+  }
+}
+
+.cmd-label {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+}
+
+.cmd-plate,
+.cmd-shadow {
+  position: absolute;
+  inset: 0.02em -0.18em -0.02em -0.3em;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.2s var(--ease-snap);
+}
+
+.cmd-plate {
+  z-index: 1;
+  background: var(--white);
+  clip-path: polygon(0 10%, 100% 0, 96% 100%, 4% 86%);
+}
+
+.cmd-shadow {
+  z-index: 0;
+  background: var(--black);
+  clip-path: polygon(4% 14%, 100% 4%, 100% 100%, 0 96%);
+  translate: 0.14em 0.12em;
+}
+
+.cmd.is-active {
+  color: var(--black);
+  text-shadow: none;
+  transform: translateX(0.35em) scale(1.1);
+
+  &::before {
+    transform: translateY(-50%) scale(1);
+    animation: cursor-bob 0.7s ease-in-out infinite;
+  }
+
+  .cmd-plate,
+  .cmd-shadow {
+    transform: scaleX(1);
+  }
+
+  .cmd-plate {
+    animation: plate-jitter 0.9s steps(1, end) infinite;
+  }
+
+  .cmd-label {
+    animation: label-pop 0.28s var(--ease-snap);
+  }
+
+  .cmd-label::first-letter {
+    color: var(--red);
+  }
+}
+
+.cmd:focus-visible .cmd-plate {
+  box-shadow: inset 0 0 0 3px var(--red);
+}
+
+/* =========================================================
+   Barra inferior
+   ========================================================= */
+
+.infobar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  min-height: 4.6rem;
+  padding: 1.5rem clamp(1rem, 4vw, 3.5rem) 0.9rem;
+  background: var(--black);
+  clip-path: polygon(0 26%, 100% 0, 100% 100%, 0 100%);
+  animation: bar-in 0.6s var(--ease-out) 0.2s both;
+}
+
+.info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.info-tag {
+  flex: none;
+  padding: 0.1rem 1rem 0.05rem 0.7rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--red);
+  clip-path: var(--slash);
+  animation: tag-in 0.3s var(--ease-snap) both;
+}
+
+.info-text {
+  font-weight: 600;
+  font-style: italic;
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  color: var(--white);
+  animation: text-in 0.35s var(--ease-out) both;
+}
+
+.keys {
+  display: flex;
+  flex: none;
+  gap: 1.4rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* =========================================================
+   Animaciones
+   ========================================================= */
+
+@keyframes cal-in {
+  from {
+    opacity: 0;
+    transform: rotate(-30deg) translate(-60px, -40px) scale(0.6);
+  }
+}
+
+@keyframes portrait-in {
+  from {
+    opacity: 0;
+    translate: -18vw 0;
+  }
+}
+
+@keyframes strip-in {
+  from {
+    opacity: 0;
+    transform: translateX(-40px) scaleX(0.4);
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateX(45vw) skewX(-30deg);
+  }
+}
+
+@keyframes bar-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes tag-in {
+  from {
+    opacity: 0;
+    transform: translateX(-20px) scaleX(0.3);
+  }
+}
+
+@keyframes text-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes cursor-bob {
+  50% {
+    translate: -0.18em 0;
+  }
+}
+
+@keyframes label-pop {
+  0% {
+    transform: scale(0.85) rotate(4deg);
+  }
+  60% {
+    transform: scale(1.06) rotate(-2deg);
+  }
+}
+
+@keyframes plate-jitter {
+  0% {
+    clip-path: polygon(0 10%, 100% 0, 96% 100%, 4% 86%);
+  }
+  50% {
+    clip-path: polygon(2% 2%, 98% 12%, 100% 90%, 0 100%);
+  }
+}
+
+/* =========================================================
+   Pantallas estrechas / móvil
+   ========================================================= */
+
+@media (max-width: 860px), (max-aspect-ratio: 4/5) {
+  .menu {
+    display: flex;
+    flex-direction: column;
+    padding: 0 1rem;
+  }
+
+  .calendar {
+    position: relative;
+    top: auto;
+    left: auto;
+    align-self: flex-start;
+    margin-top: 1rem;
+  }
+
+  .portrait {
+    top: 3.5rem;
+    right: -6vw;
+    bottom: auto;
+    left: auto;
+    width: min(62vw, 22rem);
+    height: min(56vh, 30rem);
+  }
+
+  .identity {
+    position: relative;
+    top: auto;
+    left: auto;
+    margin-top: 1.6rem;
+  }
+
+  .name-first {
+    font-size: clamp(2.2rem, 10vw, 3.4rem);
+  }
+
+  .name-last {
+    font-size: clamp(2.6rem, 12.5vw, 4.4rem);
+  }
+
+  .role {
+    margin-left: 1rem;
+  }
+
+  .command {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin: auto 0 0;
+    padding: 2.5rem 0 1.5rem 1.6rem;
+    transform: rotate(-6deg);
+  }
+
+  .command-row {
+    margin-left: calc(var(--i) * 0.7rem);
+  }
+
+  .cmd {
+    font-size: clamp(2rem, 9.5vw, 3.2rem);
+  }
+
+  .infobar {
+    position: relative;
+    margin: 0 -1rem;
+    padding: 1.3rem 1rem 1rem;
+  }
+
+  .keys {
+    display: none;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+}

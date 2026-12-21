@@ -1,0 +1,268 @@
+:host {
+  display: block;
+}
+
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+
+/* =========================================================
+   Tarjeta
+   ========================================================= */
+
+.card {
+  position: relative;
+  isolation: isolate;
+  transform: rotate(-4deg);
+  animation: card-in 0.7s var(--ease-snap) 0.2s both;
+}
+
+.card-shadow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--white);
+  clip-path: polygon(2% 0, 100% 3%, 97% 100%, 0 96%);
+  transform: translate(14px, 14px) rotate(2deg);
+}
+
+.card-face {
+  position: relative;
+  padding: clamp(1.6rem, 3.4vw, 2.8rem) clamp(1.4rem, 3vw, 2.6rem) clamp(1.4rem, 3vw, 2.4rem);
+  color: var(--black);
+  background:
+    radial-gradient(circle, rgba(0, 0, 0, 0.35) 1.4px, transparent 2px) 0 0 / 10px 10px,
+    var(--red);
+  background-blend-mode: normal;
+  clip-path: polygon(2% 0, 100% 3%, 97% 100%, 0 96%);
+
+  /* La trama solo en las esquinas */
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background: radial-gradient(ellipse at 40% 45%, var(--red) 45%, transparent 75%);
+  }
+
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+.card-kicker {
+  display: inline-block;
+  padding: 0.05rem 1rem 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--red);
+  background: var(--black);
+  clip-path: var(--slash);
+}
+
+.card-title {
+  margin: 1rem 0 1.1rem;
+  font-size: clamp(2.3rem, 4.4vw, 3.9rem);
+  font-weight: 400;
+}
+
+.card-text {
+  max-width: 26rem;
+  font-weight: 700;
+  font-size: clamp(1.15rem, 1.8vw, 1.4rem);
+  line-height: 1.3;
+}
+
+.card-sign {
+  margin-top: 1.2rem;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.04em;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   Enlaces
+   ========================================================= */
+
+.links {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+.link-row {
+  display: flex;
+  min-width: 0;
+  align-items: stretch;
+  gap: 0.5rem;
+  transform: translateX(calc(var(--i) * 0.7rem));
+  animation: link-in 0.5s var(--ease-snap) calc(0.4s + var(--i) * 90ms) both;
+}
+
+.link {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 1rem;
+  min-width: 0;
+  padding: 0.6rem 1.2rem 0.55rem 0.7rem;
+  text-decoration: none;
+  color: var(--white);
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 6%, 98% 100%, 1% 94%);
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.2s var(--ease-snap);
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    color: var(--black);
+    background: var(--white);
+    transform: translateX(0.8rem) scale(1.02);
+
+    .link-icon {
+      color: var(--white);
+      background: var(--red);
+      transform: rotate(-8deg) scale(1.08);
+    }
+
+    .link-label {
+      color: var(--red);
+    }
+
+    .link-go {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+}
+
+.link-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3rem;
+  height: 3rem;
+  font-size: 1.6rem;
+  color: var(--black);
+  background: var(--white);
+  clip-path: polygon(10% 0, 100% 8%, 90% 100%, 0 92%);
+  transition:
+    background-color 0.15s,
+    color 0.15s,
+    transform 0.25s var(--ease-snap);
+}
+
+.link-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.link-label {
+  font-family: var(--font-heavy);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--red);
+  transition: color 0.15s;
+}
+
+.link-value {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2vw, 1.55rem);
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.link-go {
+  width: 1rem;
+  height: 1rem;
+  margin-left: auto;
+  flex: none;
+  background: var(--red);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity 0.15s,
+    transform 0.2s var(--ease-snap);
+}
+
+.copy {
+  flex: none;
+  min-width: 6.4rem;
+  padding: 0 1rem;
+  border: 0;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--red-deep);
+  clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    background: var(--red);
+  }
+
+  &.is-done {
+    color: var(--black);
+    background: var(--white);
+  }
+}
+
+.credits {
+  margin-top: clamp(2rem, 5vw, 3.5rem);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: rotate(-20deg) scale(0.6) translateY(80px);
+  }
+}
+
+@keyframes link-in {
+  from {
+    opacity: 0;
+    transform: translateX(120px);
+  }
+}
+
+@media (max-width: 900px) {
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card {
+    transform: rotate(-2deg);
+  }
+
+  .link-row {
+    transform: none;
+  }
+}

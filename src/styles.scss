@@ -1,0 +1,256 @@
+/* =========================================================
+   Allan Pongetti — Portfolio
+   Estética inspirada en los menús de la saga Persona:
+   rojo / negro / blanco, formas en diagonal y letras recortadas.
+   ========================================================= */
+
+:root {
+  --red: #e5141b;
+  --red-deep: #9e0a10;
+  --red-glow: rgba(229, 20, 27, 0.55);
+  --black: #0a0a0a;
+  --ink: #151515;
+  --white: #f7f5f0;
+  --paper: #fffdf8;
+  --muted: #b9b4ab;
+
+  --font-display: 'Anton', 'Impact', 'Haettenschweiler', sans-serif;
+  --font-heavy: 'Archivo Black', 'Arial Black', sans-serif;
+  --font-body: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1.2);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+
+  /* Polígonos dentados reutilizables */
+  --jag-a: polygon(2% 12%, 97% 0%, 100% 78%, 64% 84%, 58% 100%, 50% 86%, 0% 96%);
+  --jag-b: polygon(0% 4%, 94% 14%, 100% 92%, 8% 100%);
+  --jag-c: polygon(4% 0%, 100% 8%, 96% 100%, 0% 88%);
+  --slash: polygon(6% 0%, 100% 0%, 94% 100%, 0% 100%);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--black);
+  color: var(--white);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 1.15rem;
+  line-height: 1.45;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+img,
+video,
+iframe {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background: var(--red);
+  color: var(--white);
+}
+
+:focus-visible {
+  outline: 3px solid var(--white);
+  outline-offset: 3px;
+}
+
+/* Barra de scroll a juego */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--red) var(--black);
+}
+
+/* ---------- Utilidades ---------- */
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Iconos SVG monocromos pintados con máscara: toman el color del texto */
+.icon {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+/* Tecla al estilo "prompt" de mando */
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.7em;
+  height: 1.7em;
+  padding: 0 0.4em;
+  margin: 0 0.15em;
+  font-family: var(--font-heavy);
+  font-size: 0.72em;
+  line-height: 1;
+  color: var(--black);
+  background: var(--white);
+  clip-path: polygon(8% 0, 100% 6%, 92% 100%, 0 94%);
+}
+
+/* ---------- Botón estilo Persona ---------- */
+
+.p-btn {
+  --btn-bg: var(--white);
+  --btn-fg: var(--black);
+  --btn-shadow: var(--red);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.65em 1.4em 0.6em;
+  border: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--btn-fg);
+  background: none;
+  isolation: isolate;
+  transform: skewX(-8deg);
+  transition: transform 0.25s var(--ease-snap), color 0.2s;
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    clip-path: var(--jag-c);
+    transition: transform 0.25s var(--ease-snap), background-color 0.2s;
+  }
+
+  &::after {
+    background: var(--btn-bg);
+  }
+
+  &::before {
+    background: var(--btn-shadow);
+    transform: translate(6px, 6px);
+  }
+
+  > * {
+    transform: skewX(8deg);
+  }
+
+  &:hover,
+  &:focus-visible {
+    transform: skewX(-8deg) translate(-2px, -3px) rotate(-1.5deg);
+    outline: none;
+
+    &::before {
+      transform: translate(10px, 10px);
+    }
+  }
+
+  &:active {
+    transform: skewX(-8deg) translate(2px, 2px);
+
+    &::before {
+      transform: translate(2px, 2px);
+    }
+  }
+
+  &.p-btn--dark {
+    --btn-bg: var(--black);
+    --btn-fg: var(--white);
+    --btn-shadow: var(--white);
+  }
+
+  &.p-btn--red {
+    --btn-bg: var(--red);
+    --btn-fg: var(--white);
+    --btn-shadow: var(--black);
+  }
+
+  .icon {
+    font-size: 1.25em;
+  }
+}
+
+/* ---------- Etiqueta inclinada ---------- */
+
+.p-tag {
+  display: inline-block;
+  padding: 0.15em 0.7em;
+  font-family: var(--font-heavy);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--red);
+  clip-path: var(--slash);
+}
+
+/* ---------- Movimiento reducido ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

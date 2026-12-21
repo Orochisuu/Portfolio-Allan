@@ -1,0 +1,292 @@
+:host {
+  display: block;
+}
+
+.about {
+  display: grid;
+  grid-template-columns: minmax(14rem, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: start;
+}
+
+/* =========================================================
+   Foto
+   ========================================================= */
+
+.photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  max-width: 26rem;
+  margin: 0.5rem 0 0 0.5rem;
+  animation: photo-in 0.7s var(--ease-out) both;
+}
+
+.photo-back,
+.photo-frame {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(6% 0, 100% 4%, 94% 100%, 0 96%);
+}
+
+.photo-back {
+  background: var(--red);
+  transform: translate(18px, 16px) rotate(3deg);
+}
+
+.photo-frame {
+  overflow: hidden;
+  background: var(--white);
+  transform: rotate(-2deg);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 28%;
+    transition:
+      transform 0.6s var(--ease-out),
+      filter 0.4s;
+  }
+}
+
+.photo:hover .photo-frame img {
+  transform: scale(1.05);
+  filter: contrast(1.08) saturate(1.1);
+}
+
+.photo-name {
+  position: absolute;
+  left: -0.6rem;
+  bottom: -1.2rem;
+  font-size: clamp(3rem, 6vw, 4.6rem);
+  transform: rotate(-8deg);
+  filter: drop-shadow(4px 5px 0 rgba(0, 0, 0, 0.7));
+}
+
+/* =========================================================
+   Ficha
+   ========================================================= */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.sheet-title {
+  display: inline-block;
+  margin-bottom: 0.6rem;
+  padding: 0.1rem 1.3rem 0.05rem 0.8rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--white);
+  background: var(--red);
+  clip-path: var(--slash);
+}
+
+.sheet-rows {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.sheet-row {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  align-items: center;
+  padding: 0.35rem 1rem 0.3rem 0.8rem;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 6%, 99% 100%, 1% 94%);
+  transform: translateX(calc(var(--i) * 0.5rem));
+  animation: row-in 0.45s var(--ease-snap) calc(0.35s + var(--i) * 70ms) both;
+  transition:
+    background-color 0.15s,
+    transform 0.2s var(--ease-snap);
+
+  &:hover {
+    background: var(--white);
+    transform: translateX(calc(var(--i) * 0.5rem + 0.6rem));
+
+    dd {
+      color: var(--black);
+    }
+  }
+
+  dt {
+    font-family: var(--font-heavy);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+
+  dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.05rem, 1.7vw, 1.35rem);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--white);
+    transition: color 0.15s;
+  }
+}
+
+/* =========================================================
+   Diálogo
+   ========================================================= */
+
+.talk {
+  position: relative;
+  margin-top: 1.2rem;
+  padding: 1.7rem 1.6rem 1.5rem;
+  cursor: pointer;
+  background: var(--black);
+  border: 3px solid var(--white);
+  box-shadow: 9px 9px 0 var(--red);
+  transform: rotate(-0.8deg);
+  animation: talk-in 0.5s var(--ease-snap) 0.5s both;
+}
+
+.talk-name {
+  position: absolute;
+  top: 0.35rem;
+  left: 1.2rem;
+  padding: 0.05rem 1rem 0 0.6rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--black);
+  background: var(--white);
+  clip-path: var(--slash);
+  transform: rotate(-3deg);
+}
+
+.talk-text {
+  min-height: 5.8em;
+  font-weight: 600;
+  font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+  line-height: 1.45;
+}
+
+.caret {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 0.1em;
+  vertical-align: -0.12em;
+  background: var(--red);
+  animation: blink 0.6s steps(1) infinite;
+}
+
+.talk-next {
+  position: absolute;
+  right: 1.3rem;
+  bottom: 0.7rem;
+  width: 1rem;
+  height: 0.8rem;
+  background: var(--red);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  animation: bob 0.7s ease-in-out infinite;
+}
+
+/* =========================================================
+   Rasgos y acciones
+   ========================================================= */
+
+.traits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+
+  li {
+    padding: 0.2rem 1rem 0.15rem 0.8rem;
+    font-family: var(--font-display);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--black);
+    background: var(--white);
+    clip-path: polygon(6% 0, 100% 0, 94% 100%, 0 100%);
+    transform: rotate(calc((var(--i) - 1) * -2deg));
+    animation: pop 0.4s var(--ease-snap) calc(0.8s + var(--i) * 90ms) both;
+  }
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem 1.6rem;
+  margin-top: 0.4rem;
+}
+
+/* =========================================================
+   Animaciones
+   ========================================================= */
+
+@keyframes photo-in {
+  from {
+    opacity: 0;
+    transform: translateX(-80px) rotate(-6deg);
+  }
+}
+
+@keyframes row-in {
+  from {
+    opacity: 0;
+    transform: translateX(80px);
+  }
+}
+
+@keyframes talk-in {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(20px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+@media (max-width: 860px) {
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .photo {
+    width: min(78vw, 22rem);
+    margin-inline: auto;
+  }
+
+  .sheet-row {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    transform: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .sheet-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+    padding-block: 0.45rem 0.4rem;
+  }
+}

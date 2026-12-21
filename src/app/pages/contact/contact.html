@@ -1,0 +1,51 @@
+<app-section-shell sectionId="contacto">
+  <div class="contact">
+    <!-- Tarjeta -->
+    <div class="card">
+      <span class="card-shadow" aria-hidden="true"></span>
+      <div class="card-face">
+        <p class="card-kicker">Tarjeta de contacto</p>
+        <h2 class="card-title"><app-ransom text="¿Hablamos?" tone="light" [seed]="6" [delay]="350" /></h2>
+        <p class="card-text">
+          ¿Tienes un proyecto, una oferta o una idea? Escríbeme por donde prefieras.
+        </p>
+        <p class="card-sign">— {{ profile.firstName }} {{ profile.lastName }}</p>
+      </div>
+    </div>
+
+    <!-- Canales -->
+    <ul class="links">
+      @for (c of contacts; track c.id; let i = $index) {
+        <li class="link-row" [style.--i]="i">
+          <a
+            class="link"
+            [href]="c.href"
+            [attr.target]="c.external ? '_blank' : null"
+            [attr.rel]="c.external ? 'noopener noreferrer' : null"
+          >
+            <span class="link-icon"><app-icon [name]="c.icon" /></span>
+            <span class="link-body">
+              <span class="link-label">{{ c.label }}</span>
+              <span class="link-value">{{ c.value }}</span>
+            </span>
+            <span class="link-go" aria-hidden="true"></span>
+          </a>
+          @if (c.copy) {
+            <button
+              type="button"
+              class="copy"
+              [class.is-done]="copied() === c.id"
+              [attr.aria-label]="'Copiar ' + c.label"
+              (click)="copy(c)"
+            >
+              {{ copied() === c.id ? '¡Copiado!' : 'Copiar' }}
+            </button>
+          }
+        </li>
+      }
+    </ul>
+  </div>
+
+  <p class="sr-only" aria-live="polite">{{ copied() ? 'Copiado al portapapeles' : '' }}</p>
+  <p class="credits">© {{ year }} {{ profile.firstName }} {{ profile.lastName }} · Hecho con Angular</p>
+</app-section-shell>

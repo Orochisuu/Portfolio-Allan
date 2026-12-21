@@ -1,0 +1,234 @@
+:host {
+  display: block;
+}
+
+.shell {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  min-height: 100dvh;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: clamp(1rem, 2.4vw, 1.8rem) clamp(1rem, 4vw, 3.5rem) 0;
+}
+
+/* ---------- Cabecera ---------- */
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  animation: drop-in 0.5s var(--ease-out) both;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 1.2rem 0.4rem 0.7rem;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--black);
+  background: var(--white);
+  clip-path: var(--jag-c);
+  transform: skewX(-10deg);
+  transition:
+    transform 0.2s var(--ease-snap),
+    background-color 0.2s,
+    color 0.2s;
+
+  kbd {
+    color: var(--white);
+    background: var(--black);
+  }
+
+  &:hover,
+  &:focus-visible {
+    outline: none;
+    color: var(--white);
+    background: var(--red);
+    transform: skewX(-10deg) translateX(-5px);
+
+    kbd {
+      color: var(--red);
+      background: var(--white);
+    }
+  }
+}
+
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--muted);
+  transition:
+    color 0.2s,
+    transform 0.2s var(--ease-snap);
+
+  &:hover,
+  &:focus-visible {
+    color: var(--white);
+  }
+
+  &--prev:hover {
+    transform: translateX(-4px);
+  }
+
+  &--next:hover {
+    transform: translateX(4px);
+  }
+}
+
+.pips {
+  display: flex;
+  gap: 0.4rem;
+
+  a {
+    display: block;
+    width: 0.85rem;
+    height: 0.85rem;
+    background: #4a4646;
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+    transition:
+      background-color 0.2s,
+      transform 0.2s var(--ease-snap);
+
+    &:hover,
+    &:focus-visible {
+      background: var(--white);
+      outline: none;
+    }
+  }
+
+  .on a {
+    background: var(--red);
+    transform: scale(1.45);
+  }
+}
+
+/* ---------- Título ---------- */
+
+.title-block {
+  position: relative;
+  margin: clamp(1.4rem, 3.4vw, 2.6rem) 0 clamp(1.6rem, 3.2vw, 2.6rem);
+  transform: rotate(-3deg);
+  transform-origin: left center;
+}
+
+.title {
+  font-size: clamp(2rem, 8.2vw, 6.4rem);
+  font-weight: 400;
+  margin-left: clamp(0.4rem, 2.5vw, 2rem);
+}
+
+.subtitle {
+  display: inline-block;
+  margin: 0.7rem 0 0 clamp(1.2rem, 5vw, 4.5rem);
+  padding: 0.25rem 1.3rem 0.2rem 1rem;
+  font-weight: 700;
+  font-style: italic;
+  font-size: clamp(1rem, 1.6vw, 1.28rem);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--black);
+  background: var(--white);
+  clip-path: var(--slash);
+  animation: slide-right 0.55s var(--ease-out) 0.35s both;
+}
+
+.num {
+  display: inline-block;
+  margin: 0 0.7rem 0 -0.3rem;
+  padding: 0 0.6rem 0 0.4rem;
+  font-family: var(--font-display);
+  font-style: normal;
+  color: var(--white);
+  background: var(--red);
+  clip-path: var(--slash);
+}
+
+.body {
+  position: relative;
+  min-width: 0;
+}
+
+/* ---------- Pie ---------- */
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem 1.6rem;
+  padding: 1.6rem 0 1.4rem;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-24px);
+  }
+}
+
+@keyframes slide-right {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+
+@media (max-width: 760px) {
+  .tab span {
+    display: none;
+  }
+
+  .tab--prev::before,
+  .tab--next::after {
+    font-size: 0.9rem;
+    color: var(--white);
+  }
+
+  .tab--prev::before {
+    content: '◀';
+  }
+
+  .tab--next::after {
+    content: '▶';
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .foot,
+  .tab kbd,
+  .back kbd {
+    display: none;
+  }
+
+  .back {
+    padding-left: 1rem;
+
+    &::before {
+      content: '◀';
+      font-size: 0.8em;
+    }
+  }
+}

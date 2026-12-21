@@ -1,0 +1,70 @@
+<main class="menu">
+  <h1 class="sr-only">{{ profile.firstName }} {{ profile.lastName }}, {{ profile.role }}</h1>
+
+  <!-- Calendario -->
+  <div class="calendar" aria-hidden="true">
+    <span class="cal-date"><span class="cal-d">{{ today.day }}</span><span class="cal-sep">/</span><span class="cal-m">{{ today.month }}</span></span>
+    <span class="cal-wd">{{ today.weekday }}</span>
+    <span class="cal-part">{{ today.part }}</span>
+  </div>
+
+  <!-- Retrato -->
+  <figure class="portrait" aria-hidden="true">
+    <span class="portrait-shadow"></span>
+    <span class="portrait-edge"></span>
+    <span class="portrait-frame">
+      <img [src]="profile.photo" alt="" width="900" height="1148" fetchpriority="high" decoding="async" />
+    </span>
+  </figure>
+
+  <!-- Identidad -->
+  <div class="identity" aria-hidden="true">
+    <p class="name">
+      <app-ransom class="name-first" text="Allan" tone="light" [seed]="4" [delay]="250" />
+      <app-ransom class="name-last" text="Pongetti" tone="light" [seed]="11" [delay]="430" />
+    </p>
+    <p class="role">
+      <span class="role-main">{{ profile.role }}</span>
+      <span class="role-sub">{{ profile.focus }}</span>
+    </p>
+  </div>
+
+  <!-- Menú de comandos -->
+  <nav class="command" aria-label="Menú principal">
+    <ul class="command-list">
+      @for (item of items; track item.id; let i = $index) {
+        <li class="command-row" [style.--i]="i">
+          <a
+            #link
+            class="cmd"
+            [class.is-active]="i === selected()"
+            [attr.href]="item.path ?? item.href"
+            [attr.download]="item.download ?? null"
+            [attr.aria-describedby]="i === selected() ? 'menu-info' : null"
+            (mouseenter)="select(i)"
+            (focus)="select(i)"
+            (click)="activate($event, i)"
+          >
+            <span class="cmd-shadow" aria-hidden="true"></span>
+            <span class="cmd-plate" aria-hidden="true"></span>
+            <span class="cmd-label">{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <!-- Barra de información -->
+  <footer class="infobar">
+    <div class="info">
+      @for (c of [current()]; track c.id) {
+        <span class="info-tag" aria-hidden="true">{{ c.label }}</span>
+        <p id="menu-info" class="info-text">{{ c.description }}</p>
+      }
+    </div>
+    <div class="keys" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> Elegir</span>
+      <span><kbd>Enter</kbd> Entrar</span>
+    </div>
+  </footer>
+</main>
