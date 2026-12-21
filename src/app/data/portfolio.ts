@@ -26,6 +26,8 @@ export interface Project {
   images: ProjectImage[];
   repo?: string;
   live?: string;
+  /** La web en vivo se enseña dentro de un móvil (apps pensadas para el teléfono). */
+  liveMobile?: boolean;
   video?: string;
 }
 
@@ -247,6 +249,8 @@ export const PROJECTS: Project[] = [
         caption: 'Acceso y tienda de recompensas',
       },
     ],
+    live: 'https://sistema-sooty-mu.vercel.app',
+    liveMobile: true,
   },
 ];
 

@@ -333,6 +333,19 @@
   transform-origin: 0 0;
 }
 
+/* App de móvil: se ve dentro de un teléfono, centrado en el visor */
+.site--phone {
+  top: 50%;
+  left: 50%;
+  border: 10px solid #05070d;
+  border-radius: 34px;
+  box-shadow:
+    0 0 0 2px rgb(var(--cyan-rgb) / 0.35),
+    0 18px 40px rgb(0 0 0 / 0.5);
+  transform: translate(-50%, -50%) scale(var(--s));
+  transform-origin: center;
+}
+
 .bar {
   display: flex;
   flex-wrap: wrap;

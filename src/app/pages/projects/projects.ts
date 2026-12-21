@@ -19,6 +19,8 @@ type View = 'images' | 'video' | 'site';
 
 /** Ancho al que se pinta la web en vivo antes de escalarla al visor (vista de escritorio). */
 const SITE_WIDTH = 1280;
+/** Pantalla de móvil para las apps pensadas para el teléfono. */
+const PHONE = { w: 390, h: 780 };
 
 @Component({
   selector: 'app-projects',
@@ -37,13 +39,21 @@ export class Projects {
 
   protected readonly projects = PROJECTS;
   protected readonly github = PROFILE.github;
-  protected readonly siteWidth = SITE_WIDTH;
 
   protected readonly selected = signal(0);
   protected readonly image = signal(0);
   protected readonly view = signal<View>('images');
+  /** Tamaño del visor, para escalar la web en vivo. */
+  private readonly box = signal({ w: 640, h: 400 });
+
+  protected readonly phone = PHONE;
+  protected readonly isPhone = computed(() => !!this.current().liveMobile);
+  protected readonly siteWidth = computed(() => (this.isPhone() ? PHONE.w : SITE_WIDTH));
   /** Escala de la web en vivo para que quepa entera en el visor. */
-  protected readonly scale = signal(0.5);
+  protected readonly scale = computed(() => {
+    const { w, h } = this.box();
+    return this.isPhone() ? Math.min(1, (h - 24) / PHONE.h) : w / SITE_WIDTH;
+  });
 
   protected readonly current = computed(() => this.projects[this.selected()]);
 
@@ -56,7 +66,9 @@ export class Projects {
   constructor() {
     let observer: ResizeObserver | undefined;
     afterNextRender(() => {
-      observer = new ResizeObserver(([entry]) => this.scale.set(entry.contentRect.width / SITE_WIDTH));
+      observer = new ResizeObserver(([entry]) =>
+        this.box.set({ w: entry.contentRect.width, h: entry.contentRect.height }),
+      );
       observer.observe(this.frame().nativeElement);
     });
     inject(DestroyRef).onDestroy(() => observer?.disconnect());

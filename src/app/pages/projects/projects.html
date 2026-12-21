@@ -110,9 +110,11 @@
             @if (liveUrl(); as url) {
               <iframe
                 class="site"
+                [class.site--phone]="isPhone()"
                 [src]="url"
                 [title]="'Web de ' + current().name"
-                [style.width.px]="siteWidth"
+                [style.width.px]="siteWidth()"
+                [style.height.px]="isPhone() ? phone.h : null"
                 [style.--s]="scale()"
               ></iframe>
             }
