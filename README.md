@@ -6,7 +6,7 @@ rojo, negro y blanco, formas en diagonal, letras recortadas y transiciones con b
 ## Funciones
 
 - Menú principal navegable con ratón, táctil o teclado (`↑ ↓` / `W S`, `Enter`, números `1-6`).
-- Secciones: Proyectos, Sobre mí, Habilidades, Educación y Contacto, cada una con su ruta propia.
+- Secciones: Proyectos, Experiencia, Sobre mí, Habilidades, Educación y Contacto, cada una con su ruta propia.
 - `Esc` vuelve al menú y `Q` / `E` saltan entre secciones.
 - Proyectos con galería, demo en vídeo y vista previa en vivo.
 - Diseño adaptado a móvil y respeto de `prefers-reduced-motion`.

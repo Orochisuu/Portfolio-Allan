@@ -1,59 +1,71 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { SECTIONS } from '../data/portfolio';
 import { TransitionService } from '../core/transition.service';
-import { RansomText } from './ransom-text';
+import { SoundService } from '../core/sound.service';
+import { SoundToggle } from './sound-toggle';
 
 /**
- * Marco común de cada sección: botón de volver, título recortado,
- * pestañas Q / E para saltar entre secciones y barra de controles.
+ * Marco común de cada sección, como las pantallas internas de Persona 3 Reload:
+ * rótulo gigante en gris sobre una franja blanca, píldora "Info",
+ * selector Q / E arriba a la derecha y la guía abajo a la derecha.
  */
 @Component({
   selector: 'app-section-shell',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RansomText],
+  imports: [SoundToggle],
   host: {
     '(document:keydown)': 'onKey($event)',
+    '[class.is-left]': "align() === 'left'",
   },
   template: `
     <div class="shell">
       <header class="head">
-        <a class="back" href="/" (click)="nav($event, '/')">
-          <kbd>Esc</kbd>
-          <span>Menú</span>
-        </a>
+        <span class="band" aria-hidden="true"></span>
+        <h1 class="title">{{ current().label }}</h1>
 
-        <nav class="tabs" aria-label="Secciones">
-          <a class="tab tab--prev" [href]="prev().path" (click)="nav($event, prev().path)">
-            <kbd>Q</kbd><span>{{ prev().label }}</span>
-          </a>
-          <ol class="pips">
-            @for (s of sections; track s.id) {
-              <li [class.on]="s.id === sectionId()">
-                <a [href]="s.path" (click)="nav($event, s.path)" [attr.aria-current]="s.id === sectionId() ? 'page' : null">
-                  <span class="sr-only">{{ s.label }}</span>
-                </a>
-              </li>
-            }
-          </ol>
-          <a class="tab tab--next" [href]="next().path" (click)="nav($event, next().path)">
-            <span>{{ next().label }}</span><kbd>E</kbd>
-          </a>
-        </nav>
+        <div class="top-right">
+          <nav class="switch" aria-label="Secciones">
+            <span class="switch-name" aria-hidden="true">{{ current().label }}</span>
+            <div class="switch-row">
+              <a class="sw sw--prev" [href]="prev().path" (click)="nav($event, prev().path)" [attr.aria-label]="'Anterior: ' + prev().label">
+                <i class="chev" aria-hidden="true"></i><b>Q</b>
+              </a>
+              <ol class="dots">
+                @for (s of sections; track s.id) {
+                  <li [class.on]="s.id === sectionId()">
+                    <a [href]="s.path" (click)="nav($event, s.path)" [attr.aria-current]="s.id === sectionId() ? 'page' : null">
+                      <span class="sr-only">{{ s.label }}</span>
+                    </a>
+                  </li>
+                }
+              </ol>
+              <a class="sw sw--next" [href]="next().path" (click)="nav($event, next().path)" [attr.aria-label]="'Siguiente: ' + next().label">
+                <b>E</b><i class="chev" aria-hidden="true"></i>
+              </a>
+            </div>
+          </nav>
+
+          <app-sound-toggle compact />
+          <a class="pill" href="/" (click)="nav($event, '/')">Menú <kbd>Esc</kbd></a>
+        </div>
+
+        <div class="wrap">
+          <p class="p3-info info">{{ current().description }}</p>
+        </div>
       </header>
 
-      <div class="title-block">
-        <h1 class="title"><app-ransom [text]="current().label" tone="dark" [seed]="current().label.length" /></h1>
-        <p class="subtitle"><span class="num">{{ number() }}</span>{{ current().description }}</p>
-      </div>
-
-      <div class="body">
+      <div class="wrap body">
         <ng-content />
       </div>
 
-      <footer class="foot">
-        <span><kbd>Esc</kbd> Volver</span>
-        <span><kbd>Q</kbd><kbd>E</kbd> Cambiar sección</span>
-        <ng-content select="[hint]" />
+      <footer class="guide">
+        <p class="guide-text">{{ current().guide }}</p>
+        <p class="guide-rule" aria-hidden="true"><span>Guía</span></p>
+        <p class="guide-keys">
+          <a href="/" (click)="nav($event, '/')"><kbd>Esc</kbd>Volver</a>
+          <span><kbd>Q</kbd><kbd>E</kbd>Sección</span>
+          <ng-content select="[hint]" />
+        </p>
       </footer>
     </div>
   `,
@@ -61,8 +73,11 @@ import { RansomText } from './ransom-text';
 })
 export class SectionShell {
   private readonly transition = inject(TransitionService);
+  private readonly sound = inject(SoundService);
 
   readonly sectionId = input.required<string>();
+  /** 'left': contenido pegado a la izquierda (Habilidades, Educación); por defecto, centrado. */
+  readonly align = input<'center' | 'left'>('center');
 
   protected readonly sections = SECTIONS;
 
@@ -74,13 +89,19 @@ export class SectionShell {
   );
 
   protected readonly current = computed(() => SECTIONS[this.index()]);
-  protected readonly number = computed(() => String(this.index() + 1).padStart(2, '0'));
   protected readonly prev = computed(() => SECTIONS[(this.index() - 1 + SECTIONS.length) % SECTIONS.length]);
   protected readonly next = computed(() => SECTIONS[(this.index() + 1) % SECTIONS.length]);
 
   protected nav(event: MouseEvent, path: string): void {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
+    this.go(path);
+  }
+
+  /** Volver al menú suena distinto que cambiar de sección. */
+  private go(path: string): void {
+    if (path === this.current().path) return;
+    this.sound.play(path === '/' ? 'back' : 'switch');
     this.transition.go(path);
   }
 
@@ -94,15 +115,15 @@ export class SectionShell {
       case 'Escape':
       case 'Backspace':
         event.preventDefault();
-        this.transition.go('/');
+        this.go('/');
         break;
       case 'q':
       case 'Q':
-        this.transition.go(this.prev().path);
+        this.go(this.prev().path);
         break;
       case 'e':
       case 'E':
-        this.transition.go(this.next().path);
+        this.go(this.next().path);
         break;
     }
   }

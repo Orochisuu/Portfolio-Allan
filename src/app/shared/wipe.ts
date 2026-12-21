@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TransitionService } from '../core/transition.service';
 
-/** Barrido diagonal blanco / negro / rojo que tapa el cambio de pantalla. */
+/** Barrido diagonal blanco / cian / azul que tapa el cambio de pantalla. */
 @Component({
   selector: 'app-wipe',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -12,7 +12,7 @@ import { TransitionService } from '../core/transition.service';
   template: `
     <i class="w w1"></i>
     <i class="w w2"></i>
-    <i class="w w3"><b class="star"></b></i>
+    <i class="w w3"></i>
   `,
   styles: `
     :host {
@@ -43,21 +43,11 @@ import { TransitionService } from '../core/transition.service';
     }
 
     .w2 {
-      background: var(--black);
+      background: var(--cyan);
     }
 
     .w3 {
-      display: grid;
-      place-items: center;
-      background: var(--red);
-    }
-
-    .star {
-      width: 34vmin;
-      height: 34vmin;
-      background: var(--black);
-      transform: skewX(20deg);
-      clip-path: polygon(50% 0, 61% 33%, 98% 22%, 70% 52%, 92% 88%, 52% 70%, 22% 100%, 30% 62%, 0 46%, 36% 36%);
+      background: #1a36e0;
     }
 
     :host([data-phase='cover']) .w {
@@ -73,10 +63,6 @@ import { TransitionService } from '../core/transition.service';
       transition-delay: 0.08s;
     }
 
-    :host([data-phase='cover']) .star {
-      animation: star-spin 0.5s var(--ease-snap) both;
-    }
-
     :host([data-phase='reveal']) .w {
       transform: translateX(120%) skewX(-20deg);
       transition: transform 0.42s cubic-bezier(0.65, 0, 0.35, 1);
@@ -88,15 +74,6 @@ import { TransitionService } from '../core/transition.service';
 
     :host([data-phase='reveal']) .w1 {
       transition-delay: 0.1s;
-    }
-
-    @keyframes star-spin {
-      from {
-        transform: skewX(20deg) scale(0.2) rotate(-120deg);
-      }
-      to {
-        transform: skewX(20deg) scale(1) rotate(0deg);
-      }
     }
   `,
 })

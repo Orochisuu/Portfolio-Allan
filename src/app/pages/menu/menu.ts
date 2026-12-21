@@ -1,14 +1,8 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  ElementRef,
-  computed,
-  inject,
-  viewChildren,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, viewChildren } from '@angular/core';
 import { PROFILE, SECTIONS } from '../../data/portfolio';
 import { TransitionService } from '../../core/transition.service';
-import { RansomText } from '../../shared/ransom-text';
+import { SoundService } from '../../core/sound.service';
+import { SoundToggle } from '../../shared/sound-toggle';
 
 interface MenuItem {
   id: string;
@@ -19,33 +13,36 @@ interface MenuItem {
   download?: string;
 }
 
-const WEEKDAYS = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
-
-function partOfDay(hour: number): string {
-  if (hour < 6) return 'Madrugada';
-  if (hour < 13) return 'Mañana';
-  if (hour < 20) return 'Tarde';
-  return 'Noche';
-}
-
 @Component({
   selector: 'app-menu',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RansomText],
+  imports: [SoundToggle],
   templateUrl: './menu.html',
   styleUrl: './menu.scss',
   host: {
     '(document:keydown)': 'onKey($event)',
-    '(pointermove)': 'onPointer($event)',
   },
 })
 export class Menu {
   private readonly transition = inject(TransitionService);
-  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly sound = inject(SoundService);
   private readonly links = viewChildren<ElementRef<HTMLAnchorElement>>('link');
-  private frame = 0;
 
   protected readonly profile = PROFILE;
+
+  /**
+   * Escalonado irregular de cada fila, como en el menú del juego:
+   * x = desplazamiento horizontal (em), a = opacidad del texto.
+   */
+  protected readonly look = [
+    { x: 0.3, a: 0.86 },
+    { x: 0.12, a: 0.92 },
+    { x: -0.3, a: 0.8 },
+    { x: 0.55, a: 0.7 },
+    { x: 0, a: 0.9 },
+    { x: -0.25, a: 0.84 },
+    { x: 0.22, a: 0.95 },
+  ];
 
   protected readonly items: MenuItem[] = [
     ...SECTIONS.map(({ id, label, description, path }) => ({ id, label, description, path })),
@@ -61,23 +58,17 @@ export class Menu {
   protected readonly selected = this.transition.menuIndex;
   protected readonly current = computed(() => this.items[this.selected()] ?? this.items[0]);
 
-  protected readonly today = (() => {
-    const d = new Date();
-    return {
-      day: String(d.getDate()).padStart(2, '0'),
-      month: String(d.getMonth() + 1).padStart(2, '0'),
-      weekday: WEEKDAYS[d.getDay()],
-      part: partOfDay(d.getHours()),
-    };
-  })();
 
   protected select(index: number): void {
+    if (index === this.selected()) return;
     this.selected.set(index);
+    this.sound.play('move');
   }
 
   protected activate(event: MouseEvent, index: number): void {
     const item = this.items[index];
     this.select(index);
+    this.sound.play('confirm');
     if (!item.path) return; // descarga del CV: comportamiento normal del enlace
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
     event.preventDefault();
@@ -125,16 +116,5 @@ export class Menu {
           this.focusItem(Number(event.key) - 1);
         }
     }
-  }
-
-  /** Paralaje suave del retrato y los rayos al mover el ratón. */
-  protected onPointer(event: PointerEvent): void {
-    if (event.pointerType !== 'mouse' || this.frame) return;
-    this.frame = requestAnimationFrame(() => {
-      this.frame = 0;
-      const el = this.host.nativeElement;
-      el.style.setProperty('--mx', (event.clientX / innerWidth - 0.5).toFixed(3));
-      el.style.setProperty('--my', (event.clientY / innerHeight - 0.5).toFixed(3));
-    });
   }
 }

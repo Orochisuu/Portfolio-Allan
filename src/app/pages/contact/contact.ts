@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { CONTACTS, ContactLink, PROFILE } from '../../data/portfolio';
+import { SoundService } from '../../core/sound.service';
 import { Icon } from '../../shared/icon';
-import { RansomText } from '../../shared/ransom-text';
 import { SectionShell } from '../../shared/section-shell';
 
 @Component({
   selector: 'app-contact',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SectionShell, RansomText, Icon],
+  imports: [SectionShell, Icon],
   templateUrl: './contact.html',
   styleUrl: './contact.scss',
 })
@@ -17,6 +17,7 @@ export class Contact {
   protected readonly year = new Date().getFullYear();
   protected readonly copied = signal<string | null>(null);
 
+  private readonly sound = inject(SoundService);
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor() {
@@ -28,6 +29,7 @@ export class Contact {
     try {
       await navigator.clipboard.writeText(link.copy);
       this.copied.set(link.id);
+      this.sound.play('confirm');
       clearTimeout(this.timer);
       this.timer = setTimeout(() => this.copied.set(null), 1800);
     } catch {

@@ -1,136 +1,146 @@
 <app-section-shell sectionId="proyectos">
   <div class="projects">
     <!-- Lista de proyectos -->
-    <div class="plist">
-      <div class="plist-rows" role="tablist" aria-label="Proyectos" aria-orientation="vertical">
-        @for (p of projects; track p.id; let i = $index) {
-          <button
-            type="button"
-            role="tab"
-            class="prow"
-            [id]="'tab-' + p.id"
-            [class.is-active]="i === selected()"
-            [attr.aria-selected]="i === selected()"
-            [attr.aria-controls]="'panel-' + p.id"
-            [style.--i]="i"
-            (click)="choose(i)"
-          >
-            <span class="prow-num">{{ ('0' + (i + 1)).slice(-2) }}</span>
-            <span class="prow-body">
-              <span class="prow-name">{{ p.name }}</span>
-              <span class="prow-kind">{{ p.kind }}</span>
-            </span>
-          </button>
-        }
-      </div>
-      <a class="plist-more" [href]="github" target="_blank" rel="noopener noreferrer">
-        <app-icon name="github" />
-        <span>Más en mi GitHub</span>
-      </a>
+    <div class="rows" role="tablist" aria-label="Proyectos" aria-orientation="vertical">
+      @for (p of projects; track p.id; let i = $index) {
+        <button
+          type="button"
+          role="tab"
+          class="row"
+          [id]="'tab-' + p.id"
+          [class.is-active]="i === selected()"
+          [attr.aria-selected]="i === selected()"
+          [attr.aria-controls]="'panel-' + p.id"
+          [style.--i]="i"
+          (click)="choose(i)"
+        >
+          <span class="row-num">{{ ('0' + (i + 1)).slice(-2) }}</span>
+          <span class="row-name">{{ p.name }}</span>
+          <span class="row-kind">{{ p.kind }}</span>
+        </button>
+      }
     </div>
 
-    <!-- Ficha del proyecto -->
     @for (p of [current()]; track p.id) {
-      <article class="pcard" role="tabpanel" [id]="'panel-' + p.id" [attr.aria-labelledby]="'tab-' + p.id">
-        <span class="pcard-shadow" aria-hidden="true"></span>
+      <!-- Ficha -->
+      <article class="p3-paper card" role="tabpanel" [id]="'panel-' + p.id" [attr.aria-labelledby]="'tab-' + p.id">
+        <span class="watermark" aria-hidden="true">{{ p.name }}</span>
 
-        <div class="pcard-paper">
-          <div class="pmedia">
-            <div class="pmedia-frame">
-              @for (im of [p.images[image()]]; track im.src) {
-                <img [src]="im.src" [alt]="im.alt" decoding="async" />
-              }
-              <span class="pmedia-caption">{{ p.images[image()].caption }}</span>
-            </div>
+        <p class="kind">{{ p.kind }}</p>
+        <h2 class="name">{{ p.name }}</h2>
+        <p class="tagline">{{ p.tagline }}</p>
+        <p class="desc">{{ p.description }}</p>
 
-            @if (p.images.length > 1) {
-              <div class="thumbs" role="group" aria-label="Imágenes del proyecto">
-                @for (im of p.images; track im.src; let j = $index) {
-                  <button
-                    type="button"
-                    class="thumb"
-                    [class.is-active]="j === image()"
-                    [attr.aria-pressed]="j === image()"
-                    (click)="image.set(j)"
-                  >
-                    <img [src]="im.src" alt="" loading="lazy" />
-                    <span class="sr-only">{{ im.caption }}</span>
-                  </button>
-                }
-              </div>
-            }
-          </div>
+        <h3 class="label">Puntos clave</h3>
+        <ul class="high">
+          @for (h of p.highlights; track h) {
+            <li>{{ h }}</li>
+          }
+        </ul>
 
-          <div class="pinfo">
-            <span class="p-tag">{{ p.kind }}</span>
-            <h2 class="pname"><app-ransom [text]="p.name" tone="paper" [seed]="p.name.length + 2" /></h2>
-            <p class="ptagline">{{ p.tagline }}</p>
-            <p class="pdesc">{{ p.description }}</p>
+        <h3 class="label">Stack</h3>
+        <ul class="stack">
+          @for (t of p.stack; track t.name) {
+            <li class="p3-chip"><app-icon [name]="t.icon" />{{ t.name }}</li>
+          }
+        </ul>
 
-            <h3 class="plabel">Puntos clave</h3>
-            <ul class="phigh">
-              @for (h of p.highlights; track h) {
-                <li>{{ h }}</li>
-              }
-            </ul>
-
-            <h3 class="plabel">Stack</h3>
-            <ul class="pstack">
-              @for (t of p.stack; track t.name) {
-                <li><app-icon [name]="t.icon" /><span>{{ t.name }}</span></li>
-              }
-            </ul>
-
-            <div class="pactions">
-              @if (p.video) {
-                <button type="button" class="p-btn p-btn--red" (click)="open('video')">
-                  <span>▶ Ver demo</span>
-                </button>
-              }
-              @if (p.live) {
-                <a class="p-btn p-btn--red" [href]="p.live" target="_blank" rel="noopener noreferrer">
-                  <app-icon name="external-link" /><span>Visitar web</span>
-                </a>
-                <button type="button" class="p-btn p-btn--dark" (click)="open('site')">
-                  <span>Vista previa</span>
-                </button>
-              }
-              @if (p.repo) {
-                <a class="p-btn p-btn--dark" [href]="p.repo" target="_blank" rel="noopener noreferrer">
-                  <app-icon name="github" /><span>Código</span>
-                </a>
-              }
-            </div>
-          </div>
+        <div class="actions">
+          @if (p.live) {
+            <a class="p3-btn p3-btn--solid" [href]="p.live" target="_blank" rel="noopener noreferrer">
+              <app-icon name="external-link" /><span>Visitar web</span>
+            </a>
+          }
+          @if (p.repo) {
+            <a class="p3-btn" [href]="p.repo" target="_blank" rel="noopener noreferrer">
+              <app-icon name="github" /><span>Código</span>
+            </a>
+          }
         </div>
       </article>
     }
-  </div>
 
-  <span hint><kbd>↑</kbd><kbd>↓</kbd> Proyecto</span>
-  <span hint><kbd>←</kbd><kbd>→</kbd> Imagen</span>
+    <a class="p3-btn more" [href]="github" target="_blank" rel="noopener noreferrer">
+      <app-icon name="github" /><span>Más proyectos en mi GitHub</span>
+    </a>
 
-  <!-- Demo / vista previa -->
-  <dialog
-    #dialog
-    class="pdialog"
-    [attr.aria-label]="current().name + (media() === 'video' ? ': demo en vídeo' : ': vista previa')"
-    (close)="onClosed()"
-    (click)="onDialogClick($event)"
-  >
-    @if (media(); as m) {
-      <div class="pdialog-inner">
-        <header class="pdialog-head">
-          <span class="p-tag">{{ current().name }}</span>
-          <span class="pdialog-title">{{ m === 'video' ? 'Demo en vídeo' : 'Vista previa en vivo' }}</span>
-          <button type="button" class="pdialog-close" (click)="close()" aria-label="Cerrar">✕</button>
-        </header>
-        @if (m === 'video') {
-          <video [src]="current().video" controls autoplay playsinline preload="metadata"></video>
-        } @else if (liveUrl(); as url) {
-          <iframe [src]="url" [title]="'Web de ' + current().name" loading="lazy"></iframe>
+    <!-- Visor: imágenes, demo en vídeo y web en vivo -->
+    <section class="viewer" aria-label="Imágenes y vista previa">
+      <div class="top">
+        <div class="tabs" role="group" aria-label="Qué ver">
+          <button type="button" class="tab" [class.is-active]="view() === 'images'" [attr.aria-pressed]="view() === 'images'" (click)="show('images')">
+            Imágenes
+          </button>
+          @if (current().video) {
+            <button type="button" class="tab" [class.is-active]="view() === 'video'" [attr.aria-pressed]="view() === 'video'" (click)="show('video')">
+              ▶ Demo en vídeo
+            </button>
+          }
+          @if (current().live) {
+            <button type="button" class="tab" [class.is-active]="view() === 'site'" [attr.aria-pressed]="view() === 'site'" (click)="show('site')">
+              Web en vivo
+            </button>
+          }
+        </div>
+
+        @if (view() === 'images' && current().images.length > 1) {
+          <div class="thumbs" role="group" aria-label="Imágenes del proyecto">
+            @for (im of current().images; track im.src; let j = $index) {
+              <button
+                type="button"
+                class="thumb"
+                [class.is-active]="j === image()"
+                [attr.aria-pressed]="j === image()"
+                (click)="showImage(j)"
+              >
+                <img [src]="im.src" alt="" loading="lazy" />
+                <span class="sr-only">{{ im.caption }}</span>
+              </button>
+            }
+          </div>
         }
       </div>
-    }
-  </dialog>
+
+      <div #frame class="frame">
+        @switch (view()) {
+          @case ('video') {
+            <video [src]="current().video" controls playsinline preload="metadata"></video>
+          }
+          @case ('site') {
+            @if (liveUrl(); as url) {
+              <iframe
+                class="site"
+                [src]="url"
+                [title]="'Web de ' + current().name"
+                [style.width.px]="siteWidth"
+                [style.--s]="scale()"
+              ></iframe>
+            }
+          }
+          @default {
+            @for (im of [current().images[image()]]; track im.src) {
+              <img [src]="im.src" [alt]="im.alt" decoding="async" />
+            }
+          }
+        }
+      </div>
+
+      <div class="bar">
+        @switch (view()) {
+          @case ('video') {
+            <span class="p3-chip">Demo grabada de la app</span>
+          }
+          @case ('site') {
+            <span class="p3-chip">Vista previa interactiva: puedes navegar por ella</span>
+          }
+          @default {
+            <span class="p3-chip">{{ current().images[image()].caption }}</span>
+          }
+        }
+      </div>
+    </section>
+  </div>
+
+  <span hint><kbd>↑↓</kbd>Proyecto</span>
+  <span hint><kbd>←→</kbd>Imagen</span>
 </app-section-shell>

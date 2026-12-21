@@ -1,8 +1,107 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  afterNextRender,
+  inject,
+  input,
+  viewChild,
+} from '@angular/core';
 
 /**
- * Fondo fijo animado: rayos giratorios, trama de puntos y franjas en diagonal.
- * En el menú es rojo; en las secciones, negro con acentos rojos.
+ * Luz bajo el agua: los "ceros" de un campo de ondas deformado forman una red
+ * de líneas brillantes que se mueve sin parar, como los reflejos del menú de P3R.
+ */
+const WATER_SHADER = `
+precision mediump float;
+uniform vec2 u_res;
+uniform float u_time;
+
+float waves(vec2 p, float t) {
+  p.x += 0.55 * sin(p.y * 0.8 + t * 0.7);
+  p.y += 0.45 * sin(p.x * 1.1 - t * 0.6);
+  p.x += 0.25 * sin(p.y * 2.1 + t * 1.1);
+  return sin(p.x + t * 0.35) * sin(p.y * 1.2 - t * 0.45);
+}
+
+void main() {
+  vec2 uv = gl_FragCoord.xy / u_res.y;
+  float t = u_time * 0.55;
+  vec2 p = vec2(uv.x * 4.6, uv.y * 8.0);
+  float a = waves(p, t);
+  float b = waves(p * 1.8 + vec2(2.3, 5.1), t * 1.3 + 4.0);
+  float light = pow(1.0 - abs(a), 9.0) * 0.85 + pow(1.0 - abs(b), 12.0) * 0.5;
+  float depth = gl_FragCoord.y / u_res.y;
+  light *= mix(0.3, 1.0, smoothstep(0.0, 0.85, depth));
+  light = clamp(light, 0.0, 1.0);
+  gl_FragColor = vec4(vec3(light), light);
+}`;
+
+/** Pinta el agua en el canvas a media resolución. Devuelve la función para pararla. */
+function startWater(canvas: HTMLCanvasElement): () => void {
+  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false });
+  if (!gl) return () => {};
+
+  const compile = (type: number, src: string) => {
+    const shader = gl.createShader(type)!;
+    gl.shaderSource(shader, src);
+    gl.compileShader(shader);
+    return shader;
+  };
+  const program = gl.createProgram()!;
+  gl.attachShader(program, compile(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}'));
+  gl.attachShader(program, compile(gl.FRAGMENT_SHADER, WATER_SHADER));
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return () => {};
+  gl.useProgram(program);
+
+  // Un triángulo que cubre toda la pantalla
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const position = gl.getAttribLocation(program, 'a');
+  gl.enableVertexAttribArray(position);
+  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
+  const uRes = gl.getUniformLocation(program, 'u_res');
+  const uTime = gl.getUniformLocation(program, 'u_time');
+
+  const scale = 0.5;
+  const draw = (seconds: number) => {
+    const w = Math.max(1, Math.round(canvas.clientWidth * scale));
+    const h = Math.max(1, Math.round(canvas.clientHeight * scale));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+      gl.viewport(0, 0, w, h);
+    }
+    gl.uniform2f(uRes, w, h);
+    gl.uniform1f(uTime, seconds);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+
+  canvas.classList.add('is-ready');
+
+  // Con movimiento reducido: un solo fotograma, que se repinta si cambia el tamaño.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const still = () => draw(12);
+    still();
+    addEventListener('resize', still);
+    return () => removeEventListener('resize', still);
+  }
+
+  const start = performance.now();
+  let frame = requestAnimationFrame(function loop(now) {
+    draw((now - start) / 1000);
+    frame = requestAnimationFrame(loop);
+  });
+  return () => cancelAnimationFrame(frame);
+}
+
+/**
+ * Fondo fijo al estilo de Persona 3 Reload: degradado celeste → azul eléctrico
+ * con reflejos de agua que se mueven despacio y alguna esquirla rosa.
+ * En las secciones el azul es más profundo y un panel azul noche en diagonal
+ * ocupa la izquierda, como en la pantalla de configuración del juego.
  */
 @Component({
   selector: 'app-backdrop',
@@ -13,14 +112,21 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     '[class.is-section]': 'mode() === "section"',
   },
   template: `
-    <div class="burst-pos"><div class="burst"></div></div>
-    <div class="dots"></div>
-    <div class="slab s1"></div>
-    <div class="slab s2"></div>
-    <div class="slab s3"></div>
-    <div class="slab s4"></div>
-    @for (p of particles; track $index) {
-      <i class="shard" [style.--x]="p.x + '%'" [style.--t]="p.t + 's'" [style.--k]="p.k" [style.--dl]="p.d + 's'"></i>
+    <canvas #water class="caustics"></canvas>
+    <div class="water"></div>
+    <div class="water water--slow"></div>
+    <div class="shine"></div>
+    <div class="panel"></div>
+    @for (s of shards; track $index) {
+      <i
+        class="shard"
+        [class.shard--menu]="s.menu"
+        [style.--x]="s.x + '%'"
+        [style.--y]="s.y + '%'"
+        [style.--k]="s.k"
+        [style.--r]="s.r + 'deg'"
+        [style.--dl]="s.d + 's'"
+      ></i>
     }
   `,
   styles: `
@@ -30,151 +136,123 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
       z-index: 0;
       overflow: hidden;
       pointer-events: none;
-      background: var(--red);
-      transition: background-color 0.6s var(--ease-out);
+      background: var(--menu-bg);
     }
 
     :host(.is-section) {
-      background: #0d0c0c;
+      background: var(--section-bg);
     }
 
-    /* --- Rayos --- */
-    .burst-pos {
-      position: absolute;
-      left: 26%;
-      top: 64%;
-      width: 0;
-      height: 0;
-      transition: left 1s var(--ease-out), top 1s var(--ease-out);
-    }
-
-    :host(.is-section) .burst-pos {
-      left: 92%;
-      top: 8%;
-    }
-
-    .burst {
-      position: absolute;
-      width: 220vmax;
-      height: 220vmax;
-      left: -110vmax;
-      top: -110vmax;
-      border-radius: 50%;
-      background: repeating-conic-gradient(from 0deg, rgba(0, 0, 0, 0.2) 0deg 6deg, transparent 6deg 17deg);
-      animation: spin 120s linear infinite;
-      will-change: transform;
-    }
-
-    :host(.is-section) .burst {
-      background: repeating-conic-gradient(from 0deg, rgba(229, 20, 27, 0.13) 0deg 6deg, transparent 6deg 17deg);
-    }
-
-    /* --- Trama de puntos --- */
-    .dots {
+    /* --- Luz bajo el agua (WebGL) --- */
+    .caustics {
       position: absolute;
       inset: 0;
-      background-image: radial-gradient(circle, rgba(0, 0, 0, 0.42) 1.3px, transparent 1.9px);
-      background-size: 11px 11px;
-      -webkit-mask-image: linear-gradient(200deg, #000 0%, transparent 45%);
-      mask-image: linear-gradient(200deg, #000 0%, transparent 45%);
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      filter: blur(0.6px);
+      transition: opacity 1s;
     }
 
-    :host(.is-section) .dots {
-      background-image: radial-gradient(circle, rgba(229, 20, 27, 0.38) 1.3px, transparent 1.9px);
-      -webkit-mask-image: linear-gradient(20deg, #000 0%, transparent 40%);
-      mask-image: linear-gradient(20deg, #000 0%, transparent 40%);
+    .caustics.is-ready {
+      opacity: 0.5;
     }
 
-    /* --- Franjas --- */
-    .slab {
+    :host(.is-section) .caustics.is-ready {
+      opacity: 0.16;
+    }
+
+    /* --- Reflejos de agua (base estática) --- */
+    .water {
+      position: absolute;
+      inset: -10%;
+      background: url('/img/water.svg') center / cover no-repeat;
+      opacity: 0.5;
+      -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 85%);
+      mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.55) 45%, transparent 85%);
+      animation: drift 38s ease-in-out infinite alternate;
+    }
+
+    .water--slow {
+      opacity: 0.3;
+      transform: scale(1.5) rotate(180deg);
+      animation: drift-b 54s ease-in-out infinite alternate;
+    }
+
+    :host(.is-section) .water {
+      opacity: 0.16;
+    }
+
+    :host(.is-section) .water--slow {
+      opacity: 0.1;
+    }
+
+    /* Luz suave que entra desde arriba */
+    .shine {
       position: absolute;
       inset: 0;
-      transition:
-        clip-path 0.9s var(--ease-out),
-        background-color 0.6s var(--ease-out);
+      background:
+        radial-gradient(70% 45% at 70% 0%, rgb(255 255 255 / 0.35), transparent 70%),
+        radial-gradient(60% 50% at 10% 100%, rgb(20 30 200 / 0.45), transparent 70%);
     }
 
-    .s1 {
-      background: var(--black);
-      clip-path: polygon(0 50%, 54% 100%, 0 100%, 0 100%);
-    }
-
-    .s2 {
-      background: var(--black);
-      clip-path: polygon(63% 0, 69% 0, 100% 36%, 100% 47%);
-    }
-
-    .s3 {
-      background: var(--white);
-      clip-path: polygon(0 45%, 59% 100%, 57.5% 100%, 0 47.2%);
-    }
-
-    .s4 {
-      background: var(--black);
-      clip-path: polygon(72% 0, 73.2% 0, 100% 28%, 100% 30%);
-    }
-
-    :host(.is-section) {
-      .s1 {
-        background: var(--red);
-        clip-path: polygon(96% 0, 100% 0, 100% 100%, 87% 100%);
-      }
-
-      .s2 {
-        background: var(--red-deep);
-        clip-path: polygon(0 88%, 22% 100%, 0 100%, 0 100%);
-      }
-
-      .s3 {
-        background: var(--white);
-        clip-path: polygon(98.4% 0, 99% 0, 90% 100%, 89.4% 100%);
-      }
-
-      .s4 {
-        background: var(--red);
-        clip-path: polygon(0 4%, 18% 0, 18.6% 0, 0 5.2%);
-      }
-    }
-
-    /* --- Esquirlas flotando --- */
-    .shard {
-      position: absolute;
-      bottom: -40px;
-      left: var(--x);
-      width: calc(18px * var(--k));
-      height: calc(26px * var(--k));
-      background: var(--black);
-      clip-path: polygon(50% 0, 100% 100%, 0 70%);
-      opacity: 0.55;
-      animation: rise var(--t) linear var(--dl) infinite;
-    }
-
-    .shard:nth-of-type(3n) {
-      background: var(--white);
-    }
-
-    :host(.is-section) .shard {
-      background: var(--red);
+    :host(.is-section) .shine {
       opacity: 0.4;
     }
 
-    :host(.is-section) .shard:nth-of-type(3n) {
-      background: var(--white);
-      opacity: 0.25;
+    /* --- Panel azul noche en diagonal (solo secciones) --- */
+    .panel {
+      position: absolute;
+      inset: 0;
+      background: rgb(var(--navy-rgb) / 0.88);
+      clip-path: polygon(0 0, 64% 0, 46% 100%, 0 100%);
+      opacity: 0;
+      transform: translateX(-12%);
+      transition:
+        opacity 0.4s,
+        transform 0.6s var(--ease-out);
     }
 
-    @keyframes spin {
+    :host(.is-section) .panel {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* --- Esquirlas rosas --- */
+    .shard {
+      position: absolute;
+      left: var(--x);
+      top: var(--y);
+      width: calc(var(--k) * 2.2vmin);
+      height: calc(var(--k) * 1.5vmin);
+      background: linear-gradient(135deg, rgb(255 140 210 / 0.95), rgb(190 60 230 / 0.75));
+      clip-path: polygon(0 30%, 100% 0, 70% 100%);
+      rotate: var(--r);
+      opacity: 0.85;
+      animation: float 6s ease-in-out var(--dl) infinite alternate;
+    }
+
+    :host(.is-menu) .shard:not(.shard--menu),
+    :host(.is-section) .shard--menu {
+      display: none;
+    }
+
+    @keyframes drift {
       to {
-        transform: rotate(360deg);
+        transform: translate(3%, 2%);
       }
     }
 
-    @keyframes rise {
-      0% {
-        transform: translateY(0) rotate(0deg);
+    @keyframes drift-b {
+      to {
+        transform: scale(1.5) rotate(180deg) translate(4%, -3%);
       }
-      100% {
-        transform: translateY(-115vh) rotate(540deg);
+    }
+
+    @keyframes float {
+      to {
+        translate: 2vmin -3.5vmin;
+        rotate: calc(var(--r) + 50deg);
       }
     }
   `,
@@ -182,14 +260,24 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 export class Backdrop {
   readonly mode = input<'menu' | 'section'>('menu');
 
-  protected readonly particles = [
-    { x: 8, t: 19, k: 0.8, d: -3 },
-    { x: 21, t: 26, k: 1.2, d: -14 },
-    { x: 37, t: 22, k: 0.6, d: -8 },
-    { x: 49, t: 30, k: 1, d: -20 },
-    { x: 63, t: 18, k: 0.7, d: -5 },
-    { x: 77, t: 24, k: 1.3, d: -11 },
-    { x: 88, t: 28, k: 0.9, d: -17 },
-    { x: 95, t: 21, k: 0.6, d: -1 },
+  private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('water');
+
+  constructor() {
+    let stop = () => {};
+    afterNextRender(() => (stop = startWater(this.canvas().nativeElement)));
+    inject(DestroyRef).onDestroy(() => stop());
+  }
+
+  /** Posición, tamaño, giro y retardo de cada esquirla. */
+  protected readonly shards = [
+    { menu: true, x: 31, y: 22, k: 1.1, r: 20, d: -1 },
+    { menu: true, x: 6, y: 52, k: 0.8, r: -30, d: -3 },
+    { menu: true, x: 25, y: 47, k: 1.4, r: 60, d: -2 },
+    { menu: true, x: 21, y: 72, k: 1, r: -10, d: -5 },
+    { menu: true, x: 12, y: 86, k: 1.3, r: 40, d: -4 },
+    { menu: true, x: 36, y: 9, k: 0.7, r: -50, d: -6 },
+    { menu: false, x: 88, y: 70, k: 1.2, r: 30, d: -2 },
+    { menu: false, x: 80, y: 84, k: 0.8, r: -40, d: -4 },
+    { menu: false, x: 93, y: 40, k: 0.9, r: 10, d: -1 },
   ];
 }

@@ -5,13 +5,18 @@ const SUFFIX = ' | Allan Pongetti';
 export const routes: Routes = [
   {
     path: '',
-    title: 'Allan Pongetti | Desarrollador Junior',
+    title: 'Allan Pongetti | Desarrollador Backend Java',
     loadComponent: () => import('./pages/menu/menu').then((m) => m.Menu),
   },
   {
     path: 'proyectos',
     title: 'Proyectos' + SUFFIX,
     loadComponent: () => import('./pages/projects/projects').then((m) => m.Projects),
+  },
+  {
+    path: 'experiencia',
+    title: 'Experiencia' + SUFFIX,
+    loadComponent: () => import('./pages/experience/experience').then((m) => m.Experience),
   },
   {
     path: 'sobre-mi',

@@ -34,12 +34,27 @@ export interface Section {
   path: string;
   label: string;
   description: string;
+  /** Pregunta de la guía de abajo a la derecha. */
+  guide: string;
 }
 
 export interface SkillGroup {
   id: string;
   label: string;
   items: Tech[];
+  /** Otras tecnologías del grupo, mostradas como etiquetas sin icono. */
+  extra?: string[];
+}
+
+export interface Job {
+  /** Año grande de la línea de tiempo. */
+  year: string;
+  period: string;
+  role: string;
+  company: string;
+  place?: string;
+  tasks: string[];
+  stack: string[];
 }
 
 export interface Study {
@@ -64,24 +79,25 @@ export interface ContactLink {
 export const PROFILE = {
   firstName: 'Allan',
   lastName: 'Pongetti',
-  role: 'Desarrollador Junior',
-  focus: 'Web · Android · Multiplataforma',
-  photo: 'img/fotoallan.webp',
+  role: 'Desarrollador Backend Java',
+  focus: 'Spring Boot · Angular',
+  photo: 'img/allan-perfil.webp',
   cv: 'docs/cv-allan-pongetti.pdf',
   cvFileName: 'CV Allan Pongetti.pdf',
   github: 'https://github.com/Orochisuu',
   bio: [
-    'Soy Allan, desarrollador junior apasionado por crear soluciones web y móviles que faciliten la vida a las personas.',
-    'Tengo experiencia con HTML, Kotlin, Java, Angular y otras tecnologías modernas. Me encanta aprender y trabajar en equipo.',
+    'Soy Allan, desarrollador backend Java. He trabajado en la migración de aplicaciones legacy del sector público a APIs REST modernas con Java 21, Spring Boot y Oracle.',
+    'Aplico arquitecturas en capas, buenas prácticas de seguridad y control de calidad de código, y también me encargo del frontend con Angular. Me adapto rápido, trabajo bien en equipo y siempre busco mejorar.',
   ],
   sheet: [
     { label: 'Nombre', value: 'Allan Pongetti' },
-    { label: 'Clase', value: 'Desarrollador Junior' },
+    { label: 'Clase', value: 'Desarrollador Backend Java' },
+    { label: 'Experiencia', value: 'Full Stack Junior · Axpe Consulting' },
     { label: 'Formación', value: 'Ciclo Superior DAM · 2023–2025' },
-    { label: 'Especialidad', value: 'Web y apps Android' },
-    { label: 'Stack', value: 'Java · Kotlin · Angular · TypeScript' },
+    { label: 'Stack', value: 'Java 21 · Spring Boot · Oracle · Angular' },
+    { label: 'Idiomas', value: 'Español y portugués nativos · Inglés intermedio-alto' },
   ],
-  traits: ['Aprendizaje constante', 'Trabajo en equipo', 'Soluciones útiles'],
+  traits: ['Trabajo en equipo', 'Adaptabilidad', 'Paciencia', 'Puntualidad'],
 };
 
 export const SECTIONS: Section[] = [
@@ -90,30 +106,42 @@ export const SECTIONS: Section[] = [
     path: '/proyectos',
     label: 'Proyectos',
     description: 'Apps y webs que he construido, con demo y código.',
+    guide: '¿Qué proyecto quieres ver?',
+  },
+  {
+    id: 'experiencia',
+    path: '/experiencia',
+    label: 'Experiencia',
+    description: 'Dónde he trabajado y qué he hecho en cada sitio.',
+    guide: '¿Dónde he trabajado?',
   },
   {
     id: 'sobre-mi',
     path: '/sobre-mi',
     label: 'Sobre mí',
     description: 'Quién soy, cómo trabajo y mi ficha de personaje.',
+    guide: '¿Quién es Allan?',
   },
   {
     id: 'habilidades',
     path: '/habilidades',
     label: 'Habilidades',
     description: 'Lenguajes, frameworks, bases de datos y herramientas.',
+    guide: '¿Con qué trabajo?',
   },
   {
     id: 'educacion',
     path: '/educacion',
     label: 'Educación',
     description: 'Mi formación académica, año a año.',
+    guide: '¿Qué he estudiado?',
   },
   {
     id: 'contacto',
     path: '/contacto',
     label: 'Contacto',
     description: 'WhatsApp, email, LinkedIn y GitHub. ¡Hablemos!',
+    guide: '¿Por dónde hablamos?',
   },
 ];
 
@@ -190,46 +218,93 @@ export const PROJECTS: Project[] = [
 
 export const SKILLS: SkillGroup[] = [
   {
-    id: 'front',
-    label: 'Front-end',
-    items: [
-      { name: 'HTML5', icon: 'html5' },
-      { name: 'CSS3', icon: 'css' },
-      { name: 'JavaScript', icon: 'javascript' },
-      { name: 'TypeScript', icon: 'typescript' },
-      { name: 'Angular', icon: 'angular' },
-    ],
-  },
-  {
     id: 'back',
     label: 'Back-end',
     items: [
-      { name: 'Java', icon: 'java' },
-      { name: 'Kotlin', icon: 'kotlin' },
-      { name: 'Spring', icon: 'spring' },
+      { name: 'Java 21', icon: 'java' },
+      { name: 'Spring Boot', icon: 'spring' },
+      { name: 'Hibernate · JPA', icon: 'hibernate' },
       { name: 'Sockets', icon: 'socket' },
-      { name: 'XML', icon: 'xml' },
     ],
+    extra: ['Spring Security', 'JPQL', 'MapStruct', 'ArchUnit', 'Maven multi-módulo', 'Bean Validation', 'Criptografía'],
+  },
+  {
+    id: 'front',
+    label: 'Front-end',
+    items: [
+      { name: 'Angular', icon: 'angular' },
+      { name: 'TypeScript', icon: 'typescript' },
+      { name: 'JavaScript', icon: 'javascript' },
+      { name: 'HTML5', icon: 'html5' },
+      { name: 'CSS3', icon: 'css' },
+    ],
+    extra: ['Swing', 'JavaFX'],
   },
   {
     id: 'db',
     label: 'Bases de datos',
     items: [
-      { name: 'Oracle', icon: 'oracle' },
+      { name: 'Oracle · PL/SQL', icon: 'oracle' },
       { name: 'MySQL', icon: 'mysql' },
       { name: 'MongoDB', icon: 'mongodb' },
+    ],
+    extra: ['PostgreSQL', 'SQLite', 'DBeaver'],
+  },
+  {
+    id: 'web',
+    label: 'Servicios web',
+    items: [
+      { name: 'API REST · JSON', icon: 'json' },
+      { name: 'SOAP · XML', icon: 'xml' },
+    ],
+    extra: ['JAXB', 'JAXP', 'XPath', 'XQuery', 'XSD', 'DTD', 'XSLT', 'RSS'],
+  },
+  {
+    id: 'android',
+    label: 'Android',
+    items: [
+      { name: 'Kotlin', icon: 'kotlin' },
+      { name: 'Android', icon: 'android' },
+      { name: 'Android Studio', icon: 'androidstudio' },
     ],
   },
   {
     id: 'tools',
     label: 'Herramientas',
     items: [
-      { name: 'GitHub', icon: 'github' },
+      { name: 'Git · GitHub', icon: 'github' },
       { name: 'Visual Studio', icon: 'visual-studio' },
-      { name: 'Android Studio', icon: 'androidstudio' },
       { name: 'Eclipse', icon: 'eclipseide' },
       { name: 'NetBeans', icon: 'apachenetbeanside' },
     ],
+    extra: ['Odoo (ERP)', 'UML', 'Modelo Entidad-Relación'],
+  },
+];
+
+export const JOBS: Job[] = [
+  {
+    year: '2026',
+    period: 'Feb 2026 — Dic 2026',
+    role: 'Desarrollador Full Stack Junior',
+    company: 'Axpe Consulting',
+    place: 'Santander, Cantabria',
+    tasks: [
+      'Backend con Java 21 y Spring Boot en la modernización de una aplicación: de un sistema antiguo a una API REST actual.',
+      'Creación y mantenimiento de servicios y endpoints REST con buenas prácticas de arquitectura y seguridad.',
+      'Integración con sistemas y servicios externos mediante REST y SOAP.',
+      'Consulta y gestión de la información en bases de datos Oracle.',
+      'Interfaces con Angular para el frontend de la aplicación.',
+      'Control de versiones y trabajo colaborativo en equipo con Git.',
+    ],
+    stack: ['Java 21', 'Spring Boot', 'Oracle', 'REST · SOAP', 'Angular', 'Git'],
+  },
+  {
+    year: '2025',
+    period: 'Abr 2025 — Jun 2025',
+    role: 'Desarrollador Junior',
+    company: 'S&M Services',
+    tasks: ['Desarrollo en equipo de una aplicación con Spring Boot, Spring Security, JSP y API REST.'],
+    stack: ['Spring Boot', 'Spring Security', 'JSP', 'API REST'],
   },
 ];
 

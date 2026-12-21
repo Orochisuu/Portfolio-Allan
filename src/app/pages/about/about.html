@@ -2,20 +2,20 @@
   <div class="about">
     <!-- Retrato -->
     <figure class="photo">
-      <span class="photo-back" aria-hidden="true"></span>
       <span class="photo-frame">
-        <img [src]="profile.photo" alt="Foto de Allan Pongetti" width="900" height="1148" decoding="async" />
+        <img [src]="profile.photo" alt="Foto de Allan Pongetti" width="400" height="400" decoding="async" />
       </span>
       <figcaption class="photo-name">
-        <app-ransom [text]="profile.firstName" tone="dark" [seed]="4" [delay]="400" />
+        <span class="photo-first">{{ profile.firstName }}</span>
+        <span class="photo-last">{{ profile.lastName }}</span>
       </figcaption>
     </figure>
 
     <div class="side">
       <!-- Ficha -->
-      <section class="sheet" aria-labelledby="sheet-title">
-        <h2 id="sheet-title" class="sheet-title">Ficha de personaje</h2>
-        <dl class="sheet-rows">
+      <section aria-labelledby="sheet-title">
+        <h2 id="sheet-title" class="label">Ficha de personaje</h2>
+        <dl class="sheet">
           @for (row of profile.sheet; track row.label; let i = $index) {
             <div class="sheet-row" [style.--i]="i">
               <dt>{{ row.label }}</dt>
@@ -37,19 +37,19 @@
         }
       </div>
 
-      <ul class="traits" aria-label="Rasgos">
-        @for (t of profile.traits; track t; let i = $index) {
-          <li [style.--i]="i">{{ t }}</li>
-        }
-      </ul>
+      <!-- Rasgos -->
+      <section class="traits-box" aria-labelledby="traits-title">
+        <h2 id="traits-title" class="label">Personalidad</h2>
+        <ul class="traits">
+          @for (t of profile.traits; track t; let i = $index) {
+            <li [style.--i]="i">{{ t }}</li>
+          }
+        </ul>
+      </section>
 
       <div class="cta">
-        <a class="p-btn p-btn--red" [href]="profile.cv" [attr.download]="profile.cvFileName">
-          <span>⬇ Descargar CV</span>
-        </a>
-        <a class="p-btn" href="/contacto" (click)="contact($event)">
-          <span>Contactar ▶</span>
-        </a>
+        <a class="p3-btn p3-btn--solid" [href]="profile.cv" [attr.download]="profile.cvFileName">⬇ Descargar CV</a>
+        <a class="p3-btn" href="/contacto" (click)="contact($event)">Contactar ▶</a>
       </div>
     </div>
   </div>

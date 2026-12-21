@@ -1,32 +1,46 @@
 /* =========================================================
    Allan Pongetti — Portfolio
-   Estética inspirada en los menús de la saga Persona:
-   rojo / negro / blanco, formas en diagonal y letras recortadas.
+   Estética basada en la interfaz de Persona 3 Reload:
+   menú de pausa celeste → azul eléctrico, rótulos gigantes en gris
+   sobre una franja blanca, listas en cian sobre cajas azul noche
+   y la opción elegida como barra blanca con borde de color.
+
+   Toda la paleta vive aquí: cambiando estas variables cambia el tema entero.
    ========================================================= */
 
 :root {
-  --red: #e5141b;
-  --red-deep: #9e0a10;
-  --red-glow: rgba(229, 20, 27, 0.55);
-  --black: #0a0a0a;
-  --ink: #151515;
-  --white: #f7f5f0;
-  --paper: #fffdf8;
-  --muted: #b9b4ab;
+  /* Azules */
+  --cyan: #3de6ff; /* texto de listas */
+  --cyan-rgb: 61 230 255;
+  --cyan-pale: #a9f4ff; /* comandos del menú sin seleccionar */
+  --blue: #1a5cff; /* selección y detalles */
+  --blue-rgb: 26 92 255;
+  --blue-ink: #0b3fd1; /* azul legible sobre blanco */
+  --navy: #141b55; /* paneles */
+  --navy-rgb: 20 27 85;
+  --navy-row: #0e1650; /* cajas de etiqueta */
+  --pink: #ff6fbf; /* esquirlas */
 
-  --font-display: 'Anton', 'Impact', 'Haettenschweiler', sans-serif;
-  --font-heavy: 'Archivo Black', 'Arial Black', sans-serif;
-  --font-body: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+  /* Neutros */
+  --white: #ffffff;
+  --paper: #f4f6fb;
+  --grey-title: #c3c7d3; /* rótulos gigantes */
+  --grey: #8e93a6;
+  --text-dark: #10142b;
+  --black: #070914;
+  --shade-rgb: 4 8 40;
 
-  --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1.2);
+  /* Fondos */
+  --menu-bg: linear-gradient(180deg, #5ff0ff 0%, #2bc6ff 22%, #1593ff 45%, #1c5cf4 70%, #1a36e0 100%);
+  --section-bg: linear-gradient(180deg, #2a4fe0 0%, #2036c9 40%, #1a28a8 75%, #141e86 100%);
+
+  /* Tipografías */
+  --font-title: 'Jost', 'Futura', 'Century Gothic', sans-serif; /* rótulos gigantes */
+  --font-menu: 'Barlow Condensed', 'Arial Narrow', sans-serif; /* comandos, guías */
+  --font-body: 'Fira Sans', 'Segoe UI', system-ui, sans-serif; /* listas y texto */
+
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.1, 1.15);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
-
-  /* Polígonos dentados reutilizables */
-  --jag-a: polygon(2% 12%, 97% 0%, 100% 78%, 64% 84%, 58% 100%, 50% 86%, 0% 96%);
-  --jag-b: polygon(0% 4%, 94% 14%, 100% 92%, 8% 100%);
-  --jag-c: polygon(4% 0%, 100% 8%, 96% 100%, 0% 88%);
-  --slash: polygon(6% 0%, 100% 0%, 94% 100%, 0% 100%);
 
   color-scheme: dark;
 }
@@ -45,12 +59,12 @@ html {
 body {
   margin: 0;
   min-height: 100dvh;
-  background: var(--black);
+  background: #1a28a8;
   color: var(--white);
   font-family: var(--font-body);
-  font-weight: 500;
-  font-size: 1.15rem;
-  line-height: 1.45;
+  font-weight: 400;
+  font-size: 1.05rem;
+  line-height: 1.5;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
@@ -79,6 +93,8 @@ h4,
 p,
 ul,
 ol,
+dl,
+dd,
 figure {
   margin: 0;
 }
@@ -90,19 +106,18 @@ ol {
 }
 
 ::selection {
-  background: var(--red);
-  color: var(--white);
+  background: var(--cyan);
+  color: var(--black);
 }
 
 :focus-visible {
-  outline: 3px solid var(--white);
+  outline: 2px solid var(--white);
   outline-offset: 3px;
 }
 
-/* Barra de scroll a juego */
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--red) var(--black);
+  scrollbar-color: var(--cyan) var(--navy);
 }
 
 /* ---------- Utilidades ---------- */
@@ -130,115 +145,117 @@ ol {
   mask: var(--icon) center / contain no-repeat;
 }
 
-/* Tecla al estilo "prompt" de mando */
+/* Botón de mando: círculo con la tecla dentro */
 kbd {
   display: inline-grid;
   place-items: center;
-  min-width: 1.7em;
-  height: 1.7em;
-  padding: 0 0.4em;
-  margin: 0 0.15em;
-  font-family: var(--font-heavy);
-  font-size: 0.72em;
+  min-width: 1.35em;
+  height: 1.35em;
+  padding: 0 0.3em;
+  margin-right: 0.12em;
+  font-family: var(--font-menu);
+  font-size: 0.85em;
+  font-weight: 800;
+  font-style: italic;
   line-height: 1;
-  color: var(--black);
-  background: var(--white);
-  clip-path: polygon(8% 0, 100% 6%, 92% 100%, 0 94%);
+  color: inherit;
+  border: 2px solid currentColor;
+  border-radius: 999px;
 }
 
-/* ---------- Botón estilo Persona ---------- */
+/* ---------- Píldora "Info" + texto cian ---------- */
 
-.p-btn {
-  --btn-bg: var(--white);
-  --btn-fg: var(--black);
-  --btn-shadow: var(--red);
+.p3-info {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  font-weight: 500;
+  color: var(--cyan);
+
+  &::before {
+    content: 'Info';
+    flex: none;
+    padding: 0 0.55em;
+    font-family: var(--font-menu);
+    font-size: 0.72em;
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.35;
+    border: 2px solid currentColor;
+    border-radius: 999px;
+    transform: translateY(-0.12em);
+  }
+}
+
+/* ---------- Etiqueta: caja azul noche con texto cian ---------- */
+
+.p3-chip {
+  display: inline-block;
+  padding: 0.05em 0.6em;
+  font-family: var(--font-menu);
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.4;
+  color: var(--cyan);
+  background: var(--navy-row);
+  border-radius: 3px;
+}
+
+/* ---------- Botón / opción: barra blanca con borde al elegirla ---------- */
+
+.p3-btn {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.6em;
-  padding: 0.65em 1.4em 0.6em;
+  gap: 0.5em;
+  padding: 0.45em 1.1em;
   border: 0;
-  font-family: var(--font-display);
-  font-size: 1.15rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  border-radius: 3px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
   text-decoration: none;
-  color: var(--btn-fg);
-  background: none;
-  isolation: isolate;
-  transform: skewX(-8deg);
-  transition: transform 0.25s var(--ease-snap), color 0.2s;
+  color: var(--cyan);
+  background: var(--navy-row);
+  box-shadow: inset 0 0 0 1px rgb(var(--cyan-rgb) / 0.25);
+  transition:
+    color 0.12s,
+    background-color 0.12s,
+    box-shadow 0.12s,
+    transform 0.18s var(--ease-snap);
 
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    clip-path: var(--jag-c);
-    transition: transform 0.25s var(--ease-snap), background-color 0.2s;
-  }
-
-  &::after {
-    background: var(--btn-bg);
-  }
-
-  &::before {
-    background: var(--btn-shadow);
-    transform: translate(6px, 6px);
-  }
-
-  > * {
-    transform: skewX(8deg);
+  .icon {
+    font-size: 1.15em;
   }
 
   &:hover,
   &:focus-visible {
-    transform: skewX(-8deg) translate(-2px, -3px) rotate(-1.5deg);
     outline: none;
-
-    &::before {
-      transform: translate(10px, 10px);
-    }
+    color: var(--black);
+    background: var(--white);
+    box-shadow:
+      inset 0 0 0 3px var(--blue),
+      0 4px 18px rgb(var(--shade-rgb) / 0.35);
+    transform: translateX(4px);
   }
 
-  &:active {
-    transform: skewX(-8deg) translate(2px, 2px);
-
-    &::before {
-      transform: translate(2px, 2px);
-    }
-  }
-
-  &.p-btn--dark {
-    --btn-bg: var(--black);
-    --btn-fg: var(--white);
-    --btn-shadow: var(--white);
-  }
-
-  &.p-btn--red {
-    --btn-bg: var(--red);
-    --btn-fg: var(--white);
-    --btn-shadow: var(--black);
-  }
-
-  .icon {
-    font-size: 1.25em;
+  &--solid {
+    color: var(--black);
+    background: var(--white);
+    box-shadow: inset 0 0 0 3px var(--blue);
   }
 }
 
-/* ---------- Etiqueta inclinada ---------- */
+/* ---------- Panel blanco (como las franjas de "Stats") ---------- */
 
-.p-tag {
-  display: inline-block;
-  padding: 0.15em 0.7em;
-  font-family: var(--font-heavy);
-  font-size: 0.78rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--white);
-  background: var(--red);
-  clip-path: var(--slash);
+.p3-paper {
+  position: relative;
+  color: var(--text-dark);
+  background: var(--paper);
+  border-top: 3px solid var(--blue);
+  box-shadow: 0 18px 40px rgb(var(--shade-rgb) / 0.35);
 }
 
 /* ---------- Movimiento reducido ---------- */

@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { SoundService } from './sound.service';
 
 export type WipePhase = 'idle' | 'cover' | 'reveal';
 
@@ -15,6 +16,7 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 @Injectable({ providedIn: 'root' })
 export class TransitionService {
   private readonly router = inject(Router);
+  private readonly sound = inject(SoundService);
 
   readonly phase = signal<WipePhase>('idle');
 
@@ -34,6 +36,7 @@ export class TransitionService {
     }
 
     this.phase.set('cover');
+    this.sound.play('whoosh');
     await wait(COVER_MS);
     await this.router.navigateByUrl(url);
     this.phase.set('reveal');

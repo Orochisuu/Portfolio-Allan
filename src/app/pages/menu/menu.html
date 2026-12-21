@@ -1,39 +1,30 @@
 <main class="menu">
   <h1 class="sr-only">{{ profile.firstName }} {{ profile.lastName }}, {{ profile.role }}</h1>
 
-  <!-- Calendario -->
-  <div class="calendar" aria-hidden="true">
-    <span class="cal-date"><span class="cal-d">{{ today.day }}</span><span class="cal-sep">/</span><span class="cal-m">{{ today.month }}</span></span>
-    <span class="cal-wd">{{ today.weekday }}</span>
-    <span class="cal-part">{{ today.part }}</span>
+  <!-- Nombre gigante en vertical (se lee de abajo arriba) -->
+  <p class="vname" aria-hidden="true">
+    <span class="vname-first">{{ profile.firstName }}</span>
+    <span class="vname-last">{{ profile.lastName }}</span>
+  </p>
+
+  <!-- Placa de arriba a la izquierda -->
+  <div class="plate" aria-hidden="true">
+    <span class="plate-name">{{ profile.firstName }} {{ profile.lastName }}</span>
+    <span class="plate-role">{{ profile.role }} · {{ profile.focus }}</span>
   </div>
 
-  <!-- Retrato -->
-  <figure class="portrait" aria-hidden="true">
-    <span class="portrait-shadow"></span>
-    <span class="portrait-edge"></span>
-    <span class="portrait-frame">
-      <img [src]="profile.photo" alt="" width="900" height="1148" fetchpriority="high" decoding="async" />
-    </span>
-  </figure>
+  <app-sound-toggle class="sound" />
 
-  <!-- Identidad -->
-  <div class="identity" aria-hidden="true">
-    <p class="name">
-      <app-ransom class="name-first" text="Allan" tone="light" [seed]="4" [delay]="250" />
-      <app-ransom class="name-last" text="Pongetti" tone="light" [seed]="11" [delay]="430" />
-    </p>
-    <p class="role">
-      <span class="role-main">{{ profile.role }}</span>
-      <span class="role-sub">{{ profile.focus }}</span>
-    </p>
-  </div>
-
-  <!-- Menú de comandos -->
+  <!-- Comandos -->
   <nav class="command" aria-label="Menú principal">
     <ul class="command-list">
       @for (item of items; track item.id; let i = $index) {
-        <li class="command-row" [style.--i]="i">
+        <li
+          class="command-row"
+          [style.--i]="i"
+          [style.--o]="look[i % look.length].x + 'em'"
+          [style.--a]="look[i % look.length].a"
+        >
           <a
             #link
             class="cmd"
@@ -45,8 +36,9 @@
             (focus)="select(i)"
             (click)="activate($event, i)"
           >
-            <span class="cmd-shadow" aria-hidden="true"></span>
-            <span class="cmd-plate" aria-hidden="true"></span>
+            <span class="cmd-edge" aria-hidden="true"></span>
+            <span class="cmd-blade" aria-hidden="true"></span>
+            <span class="cmd-block" aria-hidden="true"></span>
             <span class="cmd-label">{{ item.label }}</span>
           </a>
         </li>
@@ -54,17 +46,15 @@
     </ul>
   </nav>
 
-  <!-- Barra de información -->
-  <footer class="infobar">
-    <div class="info">
-      @for (c of [current()]; track c.id) {
-        <span class="info-tag" aria-hidden="true">{{ c.label }}</span>
-        <p id="menu-info" class="info-text">{{ c.description }}</p>
-      }
-    </div>
-    <div class="keys" aria-hidden="true">
-      <span><kbd>↑</kbd><kbd>↓</kbd> Elegir</span>
-      <span><kbd>Enter</kbd> Entrar</span>
-    </div>
+  <!-- Descripción y botones, abajo a la derecha -->
+  <footer class="guide">
+    @for (c of [current()]; track c.id) {
+      <p id="menu-info" class="guide-text">{{ c.description }}</p>
+    }
+    <p class="guide-rule" aria-hidden="true"><span>Comando</span></p>
+    <p class="guide-keys" aria-hidden="true">
+      <span><kbd>↵</kbd>Confirmar</span>
+      <span><kbd>↑↓</kbd>Elegir</span>
+    </p>
   </footer>
 </main>

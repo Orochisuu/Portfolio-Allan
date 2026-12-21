@@ -8,13 +8,12 @@ import {
 } from '@angular/core';
 import { PROFILE } from '../../data/portfolio';
 import { TransitionService } from '../../core/transition.service';
-import { RansomText } from '../../shared/ransom-text';
 import { SectionShell } from '../../shared/section-shell';
 
 @Component({
   selector: 'app-about',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [SectionShell, RansomText],
+  imports: [SectionShell],
   templateUrl: './about.html',
   styleUrl: './about.scss',
 })
