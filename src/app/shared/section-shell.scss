@@ -2,10 +2,12 @@
   display: block;
 }
 
+/* Columna a toda la altura: la guía queda siempre al final, sin tapar nada */
 .shell {
   position: relative;
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
-  padding-bottom: 9rem;
 }
 
 /* Contenedor centrado: en pantallas anchas el contenido no se queda pegado a la izquierda */
@@ -224,6 +226,7 @@
   position: relative;
   min-width: 0;
   padding-top: clamp(0.6rem, 2vh, 1.4rem);
+  padding-bottom: 3rem;
 }
 
 /* =========================================================
@@ -231,10 +234,10 @@
    ========================================================= */
 
 .guide {
-  position: fixed;
-  right: 0;
-  bottom: 0;
+  position: relative;
   z-index: 5;
+  align-self: flex-end;
+  margin-top: auto;
   width: min(30rem, 92vw);
   padding: 0.9rem 2.6vw 0.9rem 4rem;
   text-align: right;
@@ -380,7 +383,7 @@
   }
 
   .guide {
-    position: relative;
+    align-self: stretch;
     width: auto;
     margin-top: 2.4rem;
     padding: 0 clamp(1rem, 5vw, 5.5rem) 0 0;

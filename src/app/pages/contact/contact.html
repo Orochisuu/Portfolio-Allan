@@ -11,8 +11,10 @@
             [attr.rel]="c.external ? 'noopener noreferrer' : null"
           >
             <span class="link-icon"><app-icon [name]="c.icon" /></span>
-            <span class="link-label">{{ c.label }}</span>
-            <span class="link-value">{{ c.value }}</span>
+            <span class="link-text">
+              <span class="link-label">{{ c.label }}</span>
+              <span class="link-value">{{ c.value }}</span>
+            </span>
           </a>
           @if (c.copy) {
             <button

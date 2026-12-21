@@ -214,6 +214,40 @@ export const PROJECTS: Project[] = [
     repo: 'https://github.com/Orochisuu/cami-ribeiro',
     live: 'https://cami-ribeiro.vercel.app',
   },
+  {
+    id: 'sistema',
+    name: 'Sistema',
+    kind: 'App web (PWA) · Hecha con IA',
+    tagline: 'Mi día a día convertido en un RPG: misiones, nutrición, entreno y búsqueda de empleo.',
+    description:
+      'App personal para llevar las cuentas de mi día a día como si fuera un videojuego: misiones diarias con nivel y experiencia, calorías y macros, agua, entrenos sincronizados con Hevy, temporizador de búsqueda de empleo y una tienda de recompensas. Realizada completamente mediante herramientas de inteligencia artificial (Claude Code), a partir de mis ideas y de usarla cada día.',
+    highlights: [
+      'Desarrollada al 100 % con herramientas de IA',
+      'Foto de un plato → calorías y macros con IA (Gemini)',
+      'Escáner de código de barras para registrar alimentos',
+      'Entrenos conectados con la API de Hevy',
+      'Instalable en el móvil (PWA) y con acceso privado',
+    ],
+    stack: [
+      { name: 'Claude Code', icon: 'sparkles' },
+      { name: 'JavaScript', icon: 'javascript' },
+      { name: 'Node.js · Vercel', icon: 'server' },
+      { name: 'API Gemini', icon: 'json' },
+      { name: 'PWA', icon: 'phone' },
+    ],
+    images: [
+      {
+        src: 'img/sistema-app.webp',
+        alt: 'Capturas de la app Sistema: estado del jugador con misiones diarias, nutrición del día y entreno en curso',
+        caption: 'Estado, comida y entreno',
+      },
+      {
+        src: 'img/sistema-acceso-tienda.webp',
+        alt: 'Capturas de la app Sistema: pantalla de acceso con contraseña y tienda de recompensas',
+        caption: 'Acceso y tienda de recompensas',
+      },
+    ],
+  },
 ];
 
 export const SKILLS: SkillGroup[] = [

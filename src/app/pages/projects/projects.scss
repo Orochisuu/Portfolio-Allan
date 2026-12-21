@@ -300,8 +300,8 @@
   place-items: center;
   width: 100%;
   aspect-ratio: 16 / 10;
-  /* Que quepa entero en pantalla sin quedar debajo de la guía fija */
-  max-height: max(15rem, min(68vh, calc(100dvh - 25rem)));
+  /* Que quepa entero en la pantalla, también en portátiles con poca altura */
+  max-height: max(16rem, min(68vh, calc(100dvh - 20rem)));
   background: rgb(8 12 48 / 0.8);
   border: 3px solid var(--white);
   box-shadow: 0 16px 44px rgb(var(--shade-rgb) / 0.45);

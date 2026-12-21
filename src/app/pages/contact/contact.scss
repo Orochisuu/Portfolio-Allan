@@ -30,11 +30,11 @@
 .link {
   flex: 1;
   display: grid;
-  grid-template-columns: auto 9rem minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
   gap: 1.2rem;
   min-width: 0;
-  padding: 0.9rem 1.4rem;
+  padding: 0.8rem 1.4rem;
   border-radius: 4px;
   background: rgb(14 22 80 / 0.55);
   text-decoration: none;
@@ -62,15 +62,28 @@
   line-height: 0;
 }
 
+/* Nombre del canal arriba (pequeño, cian) y el dato debajo (grande, blanco) */
+.link-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
 .link-label {
-  font-weight: 600;
-  font-size: clamp(1.3rem, 1.8vw, 1.65rem);
+  font-family: var(--font-menu);
+  font-weight: 700;
+  font-style: italic;
+  font-size: clamp(1.05rem, 1.3vw, 1.25rem);
+  line-height: 1.1;
+  text-transform: uppercase;
 }
 
 .link-value {
   overflow: hidden;
-  font-weight: 400;
-  font-size: clamp(1.1rem, 1.5vw, 1.4rem);
+  font-weight: 500;
+  font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+  line-height: 1.25;
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--white);
@@ -193,17 +206,12 @@
 
 @media (max-width: 520px) {
   .link {
-    grid-template-columns: auto minmax(0, 1fr);
-    row-gap: 0;
+    gap: 0.9rem;
     padding: 0.7rem 1rem;
   }
 
   .link-icon {
     font-size: 1.7rem;
-  }
-
-  .link-icon {
-    grid-row: span 2;
   }
 
   .copy {
